@@ -1,0 +1,5 @@
+# Unix line endings everywhere (start.sh runs inside a Linux container).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.woff2 binary

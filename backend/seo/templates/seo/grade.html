@@ -1,0 +1,19 @@
+{% extends "seo/base.html" %}
+{% block title %}Free {{ info.name }} math worksheets (printable) | {{ site_name }}{% endblock %}
+{% block og_title %}Free {{ info.name }} math worksheets{% endblock %}
+{% block description %}Free printable {{ info.name }} math worksheets with answer keys for teachers. New random problems every time, or practise online with instant checking.{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="/free-math-worksheets/">Free worksheets</a> › {{ info.name }}</p>
+<h1>Free {{ info.name }} math worksheets</h1>
+<p>Pick a skill to see sample problems and print a free worksheet. Grade levels are a guide: use whatever level fits.</p>
+{% for strand, skills in info.strands.items %}
+<h2>{{ strand }}</h2>
+<div class="grid">
+  {% for s in skills %}
+  <a class="card" href="{{ s.url }}" style="text-decoration:none;color:inherit">
+    <strong>{{ s.title }}</strong><br><span class="muted">{{ s.description }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

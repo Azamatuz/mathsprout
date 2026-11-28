@@ -1,0 +1,21 @@
+{% extends "seo/base.html" %}
+{% block title %}Free printable math worksheets, K to grade 8 | {{ site_name }}{% endblock %}
+{% block og_title %}Free printable math worksheets, K to grade 8{% endblock %}
+{% block description %}Free math worksheets for kindergarten to grade 8: addition, subtraction, times tables, fractions, decimals, equations and more. Print in seconds or practise online with instant checking.{% endblock %}
+{% block content %}
+<h1>Free printable math worksheets</h1>
+<p>Every worksheet is new and random, fits on one page, and is free to print, with answer keys free for teachers.
+Kids can also practise on screen and get their answers checked straight away.</p>
+<div class="grid">
+  {% for g in grades %}
+  <section class="card">
+    <h2><a href="{{ g.url }}">{{ g.name }} math worksheets</a></h2>
+    <ul class="links">
+      {% for strand, skills in g.strands.items %}{% for s in skills %}
+      <li><a href="{{ s.url }}">{{ s.title }}</a></li>
+      {% endfor %}{% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

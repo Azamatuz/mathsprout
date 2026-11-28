@@ -1,0 +1,28 @@
+{% extends "seo/base.html" %}
+{% block title %}{{ skill.title }} worksheets: free & printable ({{ grade_name }}) | {{ site_name }}{% endblock %}
+{% block og_title %}{{ skill.title }}: free {{ grade_name }} math worksheets{% endblock %}
+{% block description %}Free printable "{{ skill.title }}" worksheets for {{ grade_name }}. {{ skill.description }} New random problems every time, answer keys free for teachers, or practise online with instant checking.{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="/free-math-worksheets/">Free worksheets</a> › <a href="{{ grade_url }}">{{ grade_name }}</a> › {{ skill.title }}</p>
+<h1>{{ skill.title }} worksheets</h1>
+<p>{{ grade_name }} · {{ skill.strand }}. {{ skill.description }}</p>
+<p>
+  <a class="btn primary" href="{{ print_url }}">🖨️ Print a free worksheet</a>
+  <a class="btn ghost" href="{{ practice_url }}">✏️ Practise online</a>
+</p>
+{% if samples %}
+<h2>Sample problems</h2>
+<ul class="samples">
+  {% for s in samples %}<li>{{ s|safe }}</li>{% endfor %}
+</ul>
+{% endif %}
+<p class="muted">Each printable has 12 problems on one page (20 or 30 for teachers and Premium), with name, date and time lines.
+Every sheet is generated fresh, so you can print as many different ones as you like.</p>
+<h2>Teachers: free, no student data</h2>
+<p>Teacher accounts get answer keys and longer sheets for free. You just print; we never ask for student names.
+<a href="/teachers">Learn more</a>.</p>
+{% if related %}
+<h2>More {{ grade_name }} worksheets</h2>
+<ul class="links">{% for r in related %}<li><a href="{{ r.url }}">{{ r.title }}</a></li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

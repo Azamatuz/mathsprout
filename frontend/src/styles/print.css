@@ -1,0 +1,58 @@
+/* Paper version: black on white, no navigation or buttons, 12 problems per
+   US/Canadian Letter page, answer key on its own page. */
+
+@page { size: letter; margin: 0.5in; }
+
+@media print {
+  html { font-size: 12pt; }
+  body { background: #fff; color: #000; }
+  * { color: #000 !important; box-shadow: none !important; text-shadow: none !important; }
+
+  .no-print, .site-header, .skip-link, button, .hint, .verdict { display: none !important; }
+  .print-only { display: initial; }
+  .sheet-header.print-only { display: block; }
+  span.print-only, .answer-circle.print-only { display: inline-grid; }
+  .print-options.print-only { display: inline-flex; }
+
+  .page { max-width: none; padding: 0; margin: 0; }
+
+  .paper { box-shadow: none; padding: 0; margin: 0; max-width: none; border-radius: 0; }
+  .answer-key-page { break-before: page; page-break-before: always; }
+
+  .sheet-header { border-bottom: 1.5pt solid #000; margin-bottom: 0.2in; }
+  .sheet-title { font-size: 15pt; }
+  .sheet-lines i { border-bottom: 1pt solid #000; }
+  .sheet-footer { font-size: 8pt; margin-top: 0.15in; text-align: right; }
+
+  /* 3 columns x 4 rows fits 12 problems on one Letter page */
+  .problem-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 0.12in 0.25in; }
+  .problem {
+    break-inside: avoid; page-break-inside: avoid;
+    border: 0 !important; background: none !important; border-radius: 0;
+    min-height: 1.95in; padding: 0.05in 0.05in 0.05in 0.35in; justify-content: flex-start;
+  }
+  .problem-num { left: 0; top: 0.05in; width: auto; height: auto; border: 0; background: none; font-size: 10pt; }
+  .problem-body { font-size: 18pt; }
+  .column-math { font-size: 20pt; margin: 0 0 0 0.4in; }
+  .cm-rule { background: #000; height: 1.5pt; }
+
+  /* answer spaces: write-in lines and boxes */
+  .answer-input, .answer-box {
+    background: none !important; border: 0 !important; border-bottom: 1.5pt solid #000 !important;
+    border-radius: 0; min-height: 0.42in; min-width: 0.9in; width: 0.9in; text-decoration: none !important;
+  }
+  .answer-input.short, .answer-box.short { min-width: 0.45in; width: 0.45in; }
+  .column-math .answer-input, .column-math .answer-box { width: 100%; min-width: 0.9in; }
+  .answer-circle { border: 1.5pt solid #000 !important; border-bottom: 1.5pt solid #000 !important; border-radius: 50% !important; width: 0.45in !important; min-width: 0.45in !important; height: 0.45in; }
+  .print-options { gap: 0.5in; font-size: 22pt; }
+
+  .clock { width: 1.25in; height: 1.25in; }
+  .clock-face { stroke: #000; }
+  .clock-hand.minute { stroke: #000; }
+  .coin { --scale: 0.62px; font-size: 7pt; background: #fff !important; border: 1pt solid #000 !important; }
+  .coins { gap: 0.04in; }
+  .kind-coins .label, .kind-count .inline-math, .kind-choose .label { font-size: 13pt; }
+  .kind-coins .stack, .kind-clock .stack { gap: 0.08in; }
+  .count-row { font-size: 15pt; }
+  .frac-num { border-bottom-color: #000; }
+}

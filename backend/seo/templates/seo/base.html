@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_name }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}Free printable math worksheets for kindergarten to grade 8.{% endblock %}">
+  <link rel="canonical" href="{{ site_url }}{{ canonical }}">
+  <meta property="og:title" content="{% block og_title %}{{ site_name }}{% endblock %}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ site_url }}{{ canonical }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+  <style>
+    :root { --sun:#FFC93C; --sky:#4D96FF; --ink:#1F2937; --soft:#4B5563; --paper:#FFFDF7; --line:#E5E1D8; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: ui-rounded, "Segoe UI", system-ui, sans-serif; color:var(--ink); background:var(--paper); line-height:1.55; }
+    header, footer { padding: 0.8rem 1.5rem; background:#fff; }
+    header { border-bottom: 3px solid var(--sun); display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }
+    footer { border-top: 1px solid var(--line); margin-top: 3rem; font-size: 0.9rem; color: var(--soft); }
+    header a, footer a { color: var(--ink); font-weight: 700; text-decoration: none; margin-right: 1rem; }
+    .brand { font-size: 1.3rem; font-weight: 900; }
+    main { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
+    h1 { font-size: 2rem; line-height: 1.2; } h2 { margin-top: 2rem; }
+    a { color: #1d4ed8; }
+    .crumbs { font-size: 0.9rem; color: var(--soft); }
+    .btn { display:inline-block; padding: 0.7rem 1.4rem; border-radius: 999px; font-weight: 800; text-decoration:none; color: var(--ink); margin: 0.3rem 0.5rem 0.3rem 0; }
+    .btn.primary { background: var(--sun); box-shadow: 0 4px 0 #d9a520; }
+    .btn.ghost { background: #fff; border: 3px solid var(--line); }
+    .card { background:#fff; border-radius: 16px; padding: 1rem 1.3rem; box-shadow: 0 2px 0 var(--line); }
+    .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.8rem; }
+    .samples { display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.6rem; list-style: none; padding: 0; }
+    .samples li { background:#fff; border: 2px solid var(--line); border-radius: 12px; padding: 0.8rem 1rem; font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    ul.links { padding-left: 1.2rem; } ul.links li { margin: 0.2rem 0; }
+    .muted { color: var(--soft); }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">🌱 {{ site_name }}</a>
+    <nav><a href="/free-math-worksheets/">Free worksheets</a><a href="/teachers">For teachers</a><a href="/pricing">Pricing</a><a href="/signup">Sign up</a></nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer>
+    <a href="/free-math-worksheets/">Free math worksheets</a><a href="/teachers">For teachers</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
+    <p>{{ site_name }}: printable and on-screen math practice for kindergarten to grade 8. No ads. Kids only ever use a nickname.</p>
+  </footer>
+</body>
+</html>

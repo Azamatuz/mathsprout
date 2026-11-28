@@ -1,0 +1,61 @@
+/* Phase 3: pricing, teachers, legal pages, plan card, site footer, branded printouts. */
+
+.site-footer {
+  margin-top: 3rem; padding: 1.2rem 1.5rem; background: #fff; border-top: 1px solid var(--line);
+  font-size: 0.9rem; color: var(--ink-soft); text-align: center;
+}
+.site-footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1.2rem; margin-bottom: 0.4rem; }
+.site-footer a { color: var(--ink); font-weight: 700; text-decoration: none; }
+.site-nav a, .brand { white-space: nowrap; }
+/* Secondary links move to the footer on narrower screens. */
+@media (max-width: 900px) { .hide-small { display: none; } }
+
+/* pricing */
+.price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; align-items: stretch; }
+.price-card { display: flex; flex-direction: column; gap: 0.4rem; border: 3px solid transparent; }
+.price-card ul { padding-left: 1.2rem; margin: 0.4rem 0 1rem; flex: 1; }
+.price-card li { margin: 0.25rem 0; }
+.price-card.featured { border-color: var(--sun); }
+.price-card.current { box-shadow: 0 0 0 3px var(--leaf); }
+.price { font-size: 2rem; font-weight: 900; margin: 0; }
+
+/* sign-up role choice */
+.role-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.role-card {
+  position: relative; display: flex; flex-direction: column; gap: 0.2rem; padding: 0.8rem; cursor: pointer;
+  border: 3px solid var(--line); border-radius: 14px; background: #fff; font-weight: 600;
+}
+.role-card input { position: absolute; opacity: 0; }
+.role-card small { color: var(--ink-soft); font-weight: 600; }
+.role-card.on { border-color: var(--sun); background: color-mix(in srgb, var(--sun) 15%, #fff); }
+.role-card:focus-within { outline: 3px solid var(--sky); }
+@media (max-width: 480px) { .role-pick { grid-template-columns: 1fr; } }
+
+.link-card { text-decoration: none; color: var(--ink); transition: transform 0.15s; }
+.link-card:hover { transform: translateY(-2px); }
+.notice-card { margin-top: 1.5rem; }
+.field-warning { color: #8a5a00; font-weight: 700; }
+.done-today { font-size: 1.2rem; font-weight: 800; background: color-mix(in srgb, var(--sun) 22%, #fff); margin: 1rem 0; }
+.danger-zone { margin-top: 1rem; border: 2px solid #f3c4c4; }
+.segmented label.disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* legal pages */
+.legal { max-width: 46rem; margin: 0 auto; }
+.legal h2 { font-size: 1.15rem; margin-top: 1.5rem; }
+
+/* letter to families */
+.letter { font-size: 1.1rem; line-height: 1.7; }
+.letter h1 { margin-bottom: 1rem; }
+.letter-url { font-size: 1.6rem; font-weight: 900; text-align: center; margin: 1.5rem 0; }
+.letter-sign i { display: inline-block; width: 16rem; border-bottom: 2px solid var(--ink); }
+
+/* branded footer on printouts */
+.sheet-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+.sheet-brand { font-weight: 700; }
+
+@media print {
+  .site-footer { display: none !important; }
+  .letter { font-size: 13pt; }
+  .sheet-footer { display: flex !important; }
+  .sheet-footer.print-only { display: flex !important; }
+}

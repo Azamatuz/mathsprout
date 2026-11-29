@@ -7,7 +7,7 @@ Rules:
 * A worksheet made by a logged-in parent/teacher belongs to that account:
   nobody else can see it (404).
 * Visitors' sample sheets are never stored (see demo.py).
-* Plan limits (settings.PLANS) are enforced here, not just in the UI.
+* Plan limits (settings.PLAN_LIMITS) are enforced here, not just in the UI.
 """
 import uuid
 from datetime import timedelta

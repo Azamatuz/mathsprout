@@ -1,4 +1,4 @@
-"""What a user's plan allows. The numbers live in settings.PLANS."""
+"""What a user's plan allows. The numbers live in settings.PLAN_LIMITS."""
 from django.conf import settings
 
 # Stripe subscription statuses that keep Premium on. "past_due" keeps access
@@ -16,4 +16,4 @@ def plan_key(user) -> str:
 
 
 def limits(user) -> dict:
-    return settings.PLANS[plan_key(user)]
+    return settings.PLAN_LIMITS[plan_key(user)]

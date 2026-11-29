@@ -92,10 +92,10 @@ REST_FRAMEWORK = {
 WORKSHEET_DEFAULT_PROBLEMS = 12
 WORKSHEET_PRINT_PROBLEM_CHOICES = (12, 20, 30)
 
-# What each plan may do. Teachers get every printing feature free (their
-# printouts carry our name and web address) but no child profiles: we never
-# store anything about their students.
-PLANS = {
+# What each plan may do: the backend enforces limits only from here (accounts/plans.py).
+# Teachers get every printing feature free (their printouts carry our name and web
+# address) but no child profiles: we never store anything about their students.
+PLAN_LIMITS = {
     "free": {"children": 1, "daily_worksheets": 5, "stats_days": 7,
              "answer_keys": False, "print_counts": [12]},
     "premium": {"children": 5, "daily_worksheets": None, "stats_days": None,
@@ -127,22 +127,21 @@ FRONTEND_DIST = Path(os.environ.get("FRONTEND_DIST", BASE_DIR.parent / "frontend
 STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 STRIPE_AUTOMATIC_TAX = os.environ.get("STRIPE_AUTOMATIC_TAX", "") == "1"
-# One set of Stripe prices per country. US (USD) is required for billing to be on.
-# Canada (CAD) is optional: without its price ids Canadians are offered USD.
-# The labels are what the pricing page shows; the real amounts live on the Stripe prices.
-PRICES = {
-    "US": {
-        "currency": "USD",
-        "month": os.environ.get("STRIPE_PRICE_MONTHLY", ""),
-        "year": os.environ.get("STRIPE_PRICE_YEARLY", ""),
-        "label_month": os.environ.get("PRICE_LABEL_MONTHLY", "$5.99 / month"),
-        "label_year": os.environ.get("PRICE_LABEL_YEARLY", "$39 / year"),
-    },
-    "CA": {
-        "currency": "CAD",
-        "month": os.environ.get("STRIPE_PRICE_MONTHLY_CAD", ""),
-        "year": os.environ.get("STRIPE_PRICE_YEARLY_CAD", ""),
-        "label_month": os.environ.get("PRICE_LABEL_MONTHLY_CAD", "$7.99 / month"),
-        "label_year": os.environ.get("PRICE_LABEL_YEARLY_CAD", "$49 / year"),
-    },
+# Premium is one subscription per family (up to PLAN_LIMITS["premium"]["children"] kids).
+# Four Stripe prices: monthly and yearly, in USD and CAD. Billing switches on only when
+# all four are set, so a family is never moved to the other currency. The amounts here
+# must match the Stripe prices; every price text on the site is computed from them.
+CURRENCIES = ("USD", "CAD")
+STRIPE_PRICES = {
+    "USD": {"month": os.environ.get("STRIPE_PRICE_MONTHLY_USD", ""),
+            "year": os.environ.get("STRIPE_PRICE_YEARLY_USD", ""),
+            "month_cents": 399, "year_cents": 2999},
+    "CAD": {"month": os.environ.get("STRIPE_PRICE_MONTHLY_CAD", ""),
+            "year": os.environ.get("STRIPE_PRICE_YEARLY_CAD", ""),
+            "month_cents": 499, "year_cents": 3999},
 }
+# Founding-family offer: a Stripe promotion code (forever coupon, 100 redemptions,
+# yearly product only). Empty = no offer. The yearly price it gives, per currency:
+STRIPE_FOUNDING_PROMO_ID = os.environ.get("STRIPE_FOUNDING_PROMO_ID", "")
+FOUNDING_YEAR_CENTS = {"USD": 2299, "CAD": 2999}
+FOUNDING_CACHE_SECONDS = 300   # how long we trust the "spots left" count from Stripe

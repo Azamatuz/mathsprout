@@ -14,14 +14,15 @@ class ChildInline(admin.TabularInline):
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
     ordering = ("-date_joined",)
-    list_display = ("email", "country", "plan", "subscription_status", "date_joined", "is_staff")
+    list_display = ("email", "country", "plan", "currency", "subscription_status", "date_joined", "is_staff")
     list_filter = ("plan", "country", "is_staff", "is_active")
     search_fields = ("email",)
     readonly_fields = ("date_joined", "last_login", "guardian_consent_at", "parent_pin")
     fieldsets = (
         (None, {"fields": ("email", "password")}),
         ("Account", {"fields": ("country", "plan", "guardian_consent_at", "parent_pin")}),
-        ("Billing", {"fields": ("stripe_customer_id", "subscription_status", "current_period_end")}),
+        ("Billing", {"fields": ("stripe_customer_id", "stripe_subscription_id", "currency",
+                                "subscription_status", "current_period_end")}),
         ("Permissions", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
         ("Dates", {"fields": ("last_login", "date_joined")}),
     )

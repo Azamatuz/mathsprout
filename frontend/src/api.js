@@ -74,8 +74,9 @@ export const api = {
   verifyPin: (pin) => request('POST', '/auth/pin/verify', { pin }),
 
   // billing (Stripe-hosted pages; we only get back a URL to go to)
-  // visitors pass their country; for a logged-in account the server uses the account's
-  billingConfig: (country) => request('GET', `/billing/config${country ? `?country=${country}` : ''}`),
+  // visitors may pass USD/CAD (the toggle); otherwise the server picks: the family's
+  // currency when logged in, else the browser's language region (en-CA -> CAD)
+  billingConfig: (currency) => request('GET', `/billing/config${currency ? `?currency=${currency}` : ''}`),
   checkout: (interval) => request('POST', '/billing/checkout', { interval }),
   portal: () => request('POST', '/billing/portal', {}),
 

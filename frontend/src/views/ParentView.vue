@@ -98,7 +98,9 @@ async function removeChild(child) {
 async function saveCountry() {
   try {
     auth.setUser(await api.updateMe({ country: country.value }))
-    notice.value = t('parent.countrySaved')
+    notice.value = auth.user.currency_locked
+      ? `${t('parent.countrySaved')} ${t('parent.currencyLocked', { currency: auth.user.currency })}`
+      : t('parent.countrySaved')
   } catch (e) {
     handle(e)
   }

@@ -51,22 +51,16 @@ envVarGroups:
         sync: false
       - key: STRIPE_WEBHOOK_SECRET
         sync: false
-      - key: STRIPE_PRICE_MONTHLY
+      - key: STRIPE_PRICE_MONTHLY_USD   # all four prices are needed for billing to switch on
         sync: false
-      - key: STRIPE_PRICE_YEARLY
+      - key: STRIPE_PRICE_YEARLY_USD
         sync: false
-      - key: PRICE_LABEL_MONTHLY
-        value: "$5.99 / month"
-      - key: PRICE_LABEL_YEARLY
-        value: "$39 / year"
-      - key: STRIPE_PRICE_MONTHLY_CAD   # Canadian prices (optional; without them Canada pays USD)
+      - key: STRIPE_PRICE_MONTHLY_CAD
         sync: false
       - key: STRIPE_PRICE_YEARLY_CAD
         sync: false
-      - key: PRICE_LABEL_MONTHLY_CAD
-        value: "$7.99 / month"
-      - key: PRICE_LABEL_YEARLY_CAD
-        value: "$49 / year"
+      - key: STRIPE_FOUNDING_PROMO_ID   # promo_... for the founding-family offer; empty = none
+        sync: false
       - key: DEFAULT_FROM_EMAIL
         sync: false
       - key: EMAIL_HOST

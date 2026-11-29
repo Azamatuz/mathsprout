@@ -11,15 +11,28 @@
 @media (max-width: 900px) { .hide-small { display: none; } }
 
 /* pricing */
-.price-currency { display: flex; justify-content: center; align-items: center; gap: 0.6rem; margin: 0 0 1rem; flex-wrap: wrap; }
 .segmented { display: inline-flex; border: 2px solid var(--line, #ddd); border-radius: 999px; padding: 2px; background: #fff; }
 .segmented button { border: 0; background: transparent; padding: 0.3rem 0.9rem; border-radius: 999px; font: inherit; font-weight: 800; cursor: pointer; }
-.segmented button[aria-pressed="true"] { background: var(--sun); }
+.segmented button[aria-pressed="true"], .segmented button[aria-checked="true"] { background: var(--sun); }
+.interval-switch { align-self: flex-start; margin: 0.2rem 0 0.4rem; }
+.interval-switch button { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 40px; }
+.interval-switch button[aria-checked="true"] .save-tag { background: #fff; }
+.price-per { font-size: 1rem; font-weight: 700; color: var(--ink-soft); }
+.save-line { margin: 0; font-weight: 800; color: var(--right); }
+.terms { margin: 0.4rem 0 0; color: var(--ink-soft); }
 .founding-banner { display: flex; gap: 0.8rem; align-items: center; justify-content: center; flex-wrap: wrap; text-align: center;
   background: #eef8e8; border: 2px dashed var(--leaf); border-radius: 14px; padding: 0.7rem 1rem; margin: 0 auto 1rem; max-width: 760px; }
 .founding-banner strong { white-space: nowrap; }
 .price-sub { margin: 0; font-weight: 700; }
-.price-alt { margin: 0.6rem 0 0; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+/* parent area: billing */
+.billing-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.6rem 1rem; margin: 0.5rem 0 1rem; }
+.billing-facts dt { font-size: 0.8rem; font-weight: 800; color: var(--ink-soft); }
+.billing-facts dd { margin: 0; font-weight: 700; }
+.confirm-box { border: 2px solid #f3c4c4; border-radius: var(--radius); padding: 0.8rem 1rem; margin: 0.5rem 0; background: #fffafa; }
+.confirm-box p { margin: 0.3rem 0 0.6rem; }
+.plan-card h4 { margin: 1.2rem 0 0.4rem; }
+.payments { border-collapse: collapse; width: 100%; max-width: 460px; font-size: 0.95rem; }
+.payments td { padding: 0.35rem 0.6rem 0.35rem 0; border-top: 1px solid var(--line); }
 .save-tag { background: var(--sun); white-space: nowrap; }
 .was { text-decoration: line-through; opacity: 0.6; margin-left: 0.3rem; }
 .founding-line { margin: 0.2rem 0 0; font-weight: 800; color: var(--right); }

@@ -70,6 +70,24 @@ def retrieve_subscription(subscription_id: str) -> dict:
     return _client().v1.subscriptions.retrieve(subscription_id).to_dict()
 
 
+def set_cancel_at_period_end(subscription_id: str, cancel: bool) -> dict:
+    """Cancel (stop renewing; Premium continues until the period ends) or undo that."""
+    return _client().v1.subscriptions.update(
+        subscription_id, params={"cancel_at_period_end": cancel}).to_dict()
+
+
+def subscription_details(subscription_id: str) -> dict:
+    """The subscription with its price and latest invoice, for the billing section."""
+    return _client().v1.subscriptions.retrieve(
+        subscription_id, params={"expand": ["latest_invoice"]}).to_dict()
+
+
+def list_invoices(customer_id: str, limit: int = 24) -> list[dict]:
+    """The customer's invoices, newest first, as plain dicts."""
+    page = _client().v1.invoices.list(params={"customer": customer_id, "limit": limit})
+    return [inv.to_dict() for inv in page.data]
+
+
 def cancel_subscription(subscription_id: str) -> None:
     _client().v1.subscriptions.cancel(subscription_id)
 

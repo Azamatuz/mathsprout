@@ -1,41 +1,40 @@
 <script setup>
-// Pricing: Free, Premium (one subscription per family; yearly first) and Teachers.
-// The server picks the currency (family's, or the browser's region for visitors);
-// visitors can switch USD/CAD. All amounts come from the server.
+// Pricing: Free, Premium (one subscription per family) and Teachers.
+// The server picks the currency: the family's, or for visitors the one for the country
+// of their IP address (CAD in Canada, USD everywhere else). All amounts come from the server.
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '../api.js'
 import { useAuth } from '../stores/auth.js'
-import { usePrefs } from '../stores/prefs.js'
 import { errorText, t, tl } from '../strings.js'
 import { priceTexts } from '../utils/pricing.js'
 
 const router = useRouter()
 const auth = useAuth()
-const prefs = usePrefs()
 const config = ref({ enabled: false })
 const busy = ref(false)
 const error = ref('')
+const interval = ref('year') // yearly is the default (best value)
 
 const texts = computed(() => priceTexts(config.value))
-const isVisitor = computed(() => !auth.isAuthed)
+const showFounding = computed(() => !!texts.value?.founding && !auth.isTeacher && auth.plan !== 'premium')
 
 async function loadConfig() {
   try {
-    config.value = await api.billingConfig(isVisitor.value ? prefs.currency : null)
+    config.value = await api.billingConfig()
   } catch {
     /* show the page without prices */
   }
 }
-watch(() => [auth.isAuthed, prefs.currency, auth.user?.country], loadConfig, { immediate: true })
+watch(() => [auth.isAuthed, auth.user?.country], loadConfig, { immediate: true })
 
-async function buy(interval) {
+async function buy() {
   error.value = ''
   if (!auth.isAuthed) return router.push({ name: 'signup' })
   if (!auth.unlocked) return router.push({ name: 'pin', query: { next: '/pricing' } })
   busy.value = true
   try {
-    const { url } = await api.checkout(interval)
+    const { url } = await api.checkout(interval.value)
     window.location.href = url // Stripe-hosted checkout page
   } catch (e) {
     error.value = errorText(e)
@@ -51,20 +50,11 @@ async function buy(interval) {
   </section>
   <p v-if="error" class="error" role="alert">{{ error }}</p>
 
-  <div class="price-currency">
-    <template v-if="isVisitor">
-      <span class="muted small" id="currency-label">{{ t('pricing.currency') }}</span>
-      <div class="segmented" role="group" aria-labelledby="currency-label">
-        <button v-for="c in ['CAD', 'USD']" :key="c" type="button"
-                :aria-pressed="config.currency === c" @click="prefs.setCurrency(c)">{{ c }}</button>
-      </div>
-    </template>
-    <p v-else-if="!auth.isTeacher && config.currency" class="muted small">
-      {{ t(config.currency_locked ? 'pricing.lockedCurrency' : 'pricing.familyCurrency', { currency: config.currency }) }}
-    </p>
-  </div>
+  <p v-if="auth.isAuthed && !auth.isTeacher && config.currency" class="muted small center">
+    {{ t(config.currency_locked ? 'pricing.lockedCurrency' : 'pricing.familyCurrency', { currency: config.currency }) }}
+  </p>
 
-  <div v-if="texts?.founding && !auth.isTeacher && auth.plan !== 'premium'" class="founding-banner" role="note">
+  <div v-if="showFounding" class="founding-banner" role="note">
     <span aria-hidden="true">🌱</span>
     <span><strong>{{ t('pricing.foundingTitle') }}:</strong> {{ t('pricing.founding', { price: texts.founding.year }) }}</span>
     <span class="tag">{{ t('pricing.foundingLeft', { n: texts.founding.spotsLeft }) }}</span>
@@ -82,35 +72,48 @@ async function buy(interval) {
     <article :class="['card', 'price-card', 'featured', { current: auth.plan === 'premium' }]">
       <h2>⭐ {{ t('pricing.premium') }}</h2>
       <template v-if="texts">
-        <p class="price">{{ texts.year }}</p>
-        <p class="price-sub">
-          {{ texts.yearPerMonth }} <span class="tag save-tag">{{ texts.save }}</span>
+        <div class="segmented interval-switch" role="radiogroup" :aria-label="t('pricing.billing')">
+          <button
+            v-for="i in ['month', 'year']" :key="i" type="button" role="radio"
+            :aria-checked="interval === i" @click="interval = i"
+          >
+            {{ t(i === 'year' ? 'pricing.yearly' : 'pricing.monthly') }}
+            <span v-if="i === 'year'" class="tag save-tag">{{ texts.save }}</span>
+          </button>
+        </div>
+
+        <!-- the amount actually charged is the big number -->
+        <p class="price" aria-live="polite">
+          {{ interval === 'year' ? texts.yearAmount : texts.monthAmount }}
+          <span class="price-per">{{ t(`price.per.${interval}`) }}</span>
         </p>
-        <p v-if="texts.founding && auth.plan !== 'premium'" class="founding-line">
-          🌱 {{ t('pricing.foundingPrice', { price: texts.founding.year }) }}
-        </p>
+        <template v-if="interval === 'year'">
+          <p class="price-sub">{{ texts.yearBilled }}</p>
+          <p class="save-line">{{ texts.saveAmount }}</p>
+          <p v-if="showFounding" class="founding-line">
+            🌱 {{ t('pricing.foundingPrice', { price: texts.founding.year }) }}
+          </p>
+        </template>
+        <p v-else class="price-sub">{{ t('price.billedMonthly') }}</p>
         <p class="muted small">{{ t('pricing.family', { n: config.family_children }) }}</p>
       </template>
+
       <ul><li v-for="item in tl('pricing.premiumItems')" :key="item">{{ item }}</li></ul>
+
       <span v-if="auth.plan === 'premium'" class="tag">{{ t('pricing.current') }}</span>
       <template v-else-if="!auth.isTeacher">
         <template v-if="config.enabled && texts">
-          <button type="button" class="btn primary" :disabled="busy" @click="buy('year')">
-            {{ t('pricing.getYearly') }}
+          <button type="button" class="btn primary" :disabled="busy" @click="buy">
+            {{ t(`pricing.get.${interval}`) }}
           </button>
-          <p v-if="texts.founding" class="muted small">{{ t('pricing.foundingApplied') }}</p>
-          <p class="price-alt">
-            <span>{{ t('pricing.orMonthly', { price: texts.month }) }}</span>
-            <button type="button" class="btn ghost small" :disabled="busy" @click="buy('month')">
-              {{ t('pricing.getMonthly') }}
-            </button>
-          </p>
+          <p v-if="interval === 'year' && showFounding" class="muted small">{{ t('pricing.foundingApplied') }}</p>
         </template>
-        <template v-else>
-          <p v-if="texts" class="muted">{{ t('pricing.orMonthly', { price: texts.month }) }}</p>
-          <p class="muted small">{{ t('pricing.soon') }}</p>
-        </template>
+        <p v-else class="muted small">{{ t('pricing.soon') }}</p>
       </template>
+      <p class="terms small">{{ t('pricing.renews') }} {{ t('pricing.cancelAnytime') }} {{ t('pricing.taxes') }}</p>
+      <p v-if="interval === 'year'" class="terms small">
+        {{ t('pricing.refunds') }} <RouterLink to="/terms">{{ t('footer.terms') }}</RouterLink>
+      </p>
     </article>
 
     <article :class="['card', 'price-card', { current: auth.isTeacher }]">
@@ -121,5 +124,4 @@ async function buy(interval) {
       <RouterLink v-else-if="!auth.isAuthed" to="/teachers" class="btn ghost">{{ t('pricing.teacherCta') }}</RouterLink>
     </article>
   </div>
-  <p v-if="config.currency" class="muted center small" style="padding-top: 1rem;">{{ t('pricing.note', { currency: config.currency }) }}</p>
 </template>

@@ -140,7 +140,7 @@ def test_delete_account_removes_everything(parent_client, parent, child):
     assert parent_client.delete("/api/auth/me", {"password": "nope"}, format="json").status_code == 400
     assert parent_client.delete("/api/auth/me", {"password": PASSWORD}, format="json").status_code == 204
     assert not User.objects.exists() and not Worksheet.objects.exists()
-    assert parent_client.get("/api/auth/me").json() == {"authenticated": False}
+    assert parent_client.get("/api/auth/me").json()["authenticated"] is False
 
 
 def test_delete_account_cancels_subscription(parent_client, parent, monkeypatch):

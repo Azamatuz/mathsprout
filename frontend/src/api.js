@@ -76,7 +76,10 @@ export const api = {
   // billing (Stripe-hosted pages; we only get back a URL to go to)
   // visitors may pass USD/CAD (the toggle); otherwise the server picks: the family's
   // currency when logged in, else the browser's language region (en-CA -> CAD)
-  billingConfig: (currency) => request('GET', `/billing/config${currency ? `?currency=${currency}` : ''}`),
+  billingConfig: () => request('GET', '/billing/config'),
+  billingSummary: () => request('GET', '/billing/summary'),
+  cancelSubscription: () => request('POST', '/billing/cancel'),
+  resumeSubscription: () => request('POST', '/billing/resume'),
   checkout: (interval) => request('POST', '/billing/checkout', { interval }),
   portal: () => request('POST', '/billing/portal', {}),
 

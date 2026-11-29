@@ -21,8 +21,6 @@ export const usePrefs = defineStore('prefs', {
   state: () => ({
     country: load('ms.country', guessCountry()),
     hideTimer: load('ms.hideTimer', false),
-    // Visitor's USD/CAD choice on the pricing page (null = let the server guess).
-    currency: load('ms.currency', null),
     // Teachers often give a sheet above or below a child's grade, so the grade
     // label on printables can be turned off (remembered on this device).
     showGradeOnPrint: load('ms.showGradeOnPrint', true),
@@ -37,9 +35,9 @@ export const usePrefs = defineStore('prefs', {
       this.country = country
       localStorage.setItem('ms.country', JSON.stringify(country))
     },
-    setCurrency(currency) {
-      this.currency = currency
-      localStorage.setItem('ms.currency', JSON.stringify(currency))
+    // The server's guess from the IP address, for visitors who never picked a country.
+    guessCountryFrom(country) {
+      if (localStorage.getItem('ms.country') === null && (country === 'US' || country === 'CA')) this.country = country
     },
     setShowGradeOnPrint(value) {
       this.showGradeOnPrint = !!value

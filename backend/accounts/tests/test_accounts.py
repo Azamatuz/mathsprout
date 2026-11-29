@@ -50,7 +50,7 @@ def test_login_logout(client, parent):
     ok = client.post("/api/auth/login", {"email": "PARENT@EXAMPLE.COM", "password": PASSWORD}, format="json")
     assert ok.status_code == 200 and ok.json()["parent_unlocked"] is True
     client.post("/api/auth/logout")
-    assert client.get("/api/auth/me").json() == {"authenticated": False}
+    assert client.get("/api/auth/me").json()["authenticated"] is False
 
 
 def test_me_sets_csrf_cookie(client):

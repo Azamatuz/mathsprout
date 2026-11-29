@@ -1,6 +1,7 @@
 // Who is logged in (the parent), their children, and which child is practising.
 import { defineStore } from 'pinia'
 import { api } from '../api.js'
+import { usePrefs } from './prefs.js'
 
 const CHILD_KEY = 'ms.child'
 
@@ -33,7 +34,9 @@ export const useAuth = defineStore('auth', {
     },
     async fetchMe() {
       try {
-        this.setUser(await api.me())
+        const me = await api.me()
+        this.setUser(me)
+        if (!this.user) usePrefs().guessCountryFrom(me.country)
         if (this.user && !this.isTeacher) await this.loadChildren()
       } catch {
         this.user = null

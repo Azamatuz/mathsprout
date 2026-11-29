@@ -66,6 +66,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     stripe_subscription_id = models.CharField(max_length=64, blank=True)
     subscription_status = models.CharField(max_length=32, blank=True)
     current_period_end = models.DateTimeField(null=True, blank=True)
+    # Cancelled, but Premium continues until current_period_end (then Stripe ends it).
+    cancel_at_period_end = models.BooleanField(default=False)
     # "USD" or "CAD", set from Stripe the first time the family subscribes and never
     # changed after that: a Stripe customer can't switch currency. Blank = not yet chosen.
     currency = models.CharField(max_length=3, blank=True)

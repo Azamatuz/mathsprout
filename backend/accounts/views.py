@@ -21,6 +21,7 @@ from rest_framework.response import Response
 from billing import stripe_api
 from practice.throttles import AuthThrottle
 
+from .geo import visitor_country
 from .models import ChildProfile, User
 from .permissions import PARENT_UNLOCKED, enforce_csrf, parent_unlocked, require_parent
 from .plans import limits, plan_key
@@ -43,7 +44,8 @@ def _data(request) -> dict:
 def user_payload(request) -> dict:
     u = request.user
     if not u.is_authenticated:
-        return {"authenticated": False}
+        # the visitor's country (from the IP address), to preselect prices and worksheets
+        return {"authenticated": False, "country": "CA" if visitor_country(request) == "CA" else "US"}
     return {
         "authenticated": True,
         "email": u.email,
@@ -55,6 +57,7 @@ def user_payload(request) -> dict:
         "currency_locked": bool(u.currency),   # subscribed once: can't change any more
         "subscription_status": u.subscription_status,
         "current_period_end": u.current_period_end,
+        "cancel_at_period_end": u.cancel_at_period_end,
         "billing_enabled": stripe_api.enabled(),
         "has_pin": u.has_pin,
         "parent_unlocked": parent_unlocked(request),

@@ -8,6 +8,7 @@ import logging
 from django.conf import settings
 from django.core.cache import cache
 
+from accounts.geo import visitor_country
 from accounts.models import currency_for_country
 
 from . import stripe_api
@@ -17,42 +18,13 @@ log = logging.getLogger(__name__)
 FOUNDING_CACHE_KEY = "billing:founding-offer"
 
 
-def currency_from_accept_language(header: str) -> str:
-    """CAD when the browser's preferred region is Canada (en-CA, fr-CA, ...), else USD.
-
-    Looks at the language tags in order of preference and uses the first one that
-    names a region.
-    """
-    tags = []
-    for i, part in enumerate((header or "").split(",")):
-        lang, _, params = part.strip().partition(";")
-        q = 1.0
-        if params.strip().startswith("q="):
-            try:
-                q = float(params.strip()[2:])
-            except ValueError:
-                q = 0.0
-        tags.append((-q, i, lang.strip()))
-    for _, _, lang in sorted(tags):
-        bits = lang.replace("_", "-").split("-")
-        if len(bits) >= 2 and len(bits[1]) == 2:   # "en-CA"; skips scripts like "zh-Hant"
-            return "CAD" if bits[1].upper() == "CA" else "USD"
-    return "USD"
-
-
 def currency_for(request) -> str:
-    """The currency to show and charge.
-
-    * Logged in: the family's locked currency, or the one for its country.
-    * Visitor: ?currency=USD|CAD (the toggle), else the Accept-Language region.
-    """
+    """The currency to show: the family's (locked once subscribed, else by the account's
+    country), or for a visitor the one for the country their IP address is in."""
     user = request.user
     if user.is_authenticated:
         return user.billing_currency
-    asked = str(request.query_params.get("currency", "")).upper()
-    if asked in settings.CURRENCIES:
-        return asked
-    return currency_from_accept_language(request.META.get("HTTP_ACCEPT_LANGUAGE", ""))
+    return currency_for_country(visitor_country(request))
 
 
 def checkout_currency(user) -> str:
@@ -68,6 +40,7 @@ def price_numbers(currency: str) -> dict:
         "month_cents": month,
         "year_cents": year,
         "year_per_month_cents": round(year / 12),
+        "save_cents": month * 12 - year,             # vs paying monthly for 12 months
         "save_percent": round((1 - year / (month * 12)) * 100),
     }
 

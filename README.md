@@ -67,7 +67,7 @@ cd frontend; npm test
 
 | | Visitor | Free parent | Premium family | Teacher (free) |
 |---|---|---|---|---|
-| Price | – | free | US$3.99/mo or US$29.99/yr · CA$4.99/mo or CA$39.99/yr | free |
+| Price | – | free | US$3.99/mo or US$31.99/yr · CA$4.99/mo or CA$39.99/yr | free |
 | Child profiles | – | 1 | 5 | none, by design |
 | Practice worksheets | samples (not stored) | 5 per child per day | unlimited | samples |
 | Stats history | – | 7 days | full | – |
@@ -126,13 +126,13 @@ Retries of missed problems don't count towards the daily limit.
    | Product | USD price → env var | CAD price → env var |
    |---|---|---|
    | MathSprout Premium – Monthly | US$3.99 / month → `STRIPE_PRICE_MONTHLY_USD` | CA$4.99 / month → `STRIPE_PRICE_MONTHLY_CAD` |
-   | MathSprout Premium – Yearly | US$29.99 / year → `STRIPE_PRICE_YEARLY_USD` | CA$39.99 / year → `STRIPE_PRICE_YEARLY_CAD` |
+   | MathSprout Premium – Yearly | US$31.99 / year → `STRIPE_PRICE_YEARLY_USD` | CA$39.99 / year → `STRIPE_PRICE_YEARLY_CAD` |
 
    Billing only switches on when all four are set. The site shows prices from
    `settings.STRIPE_PRICES` (in cents) and computes "Save 37%" and "US$2.50/mo billed
    yearly" from them: **if you change a price in Stripe, change it there too.**
 2. **Founding-family offer (first 100 families, yearly only, locked in):**
-   * Coupon: *Amount off* US$7.00 with a CAD option of CA$10.00 (so US$29.99 → US$22.99
+   * Coupon: *Amount off* US$9.00 with a CAD option of CA$10.00 (so US$31.99 → US$22.99
      and CA$39.99 → CA$29.99), **Duration: Forever**, *Apply to specific products*:
      only "MathSprout Premium – Yearly".
    * Promotion code on that coupon: **Limit to 100 redemptions**; under restrictions,
@@ -147,17 +147,34 @@ Retries of missed problems don't count towards the daily limit.
 3. **Currency.** A family pays in CAD if its country is Canada, otherwise USD. The first
    paid subscription locks `User.currency` (from Stripe's webhook); after that checkout
    always uses that currency, even if the family changes country (Stripe customers can't
-   switch currency). Visitors see CAD when their browser's language region is Canada
-   (`en-CA`, `fr-CA`), otherwise USD, and can switch with the CAD / USD toggle.
+   switch currency). Visitors see CAD when their IP address is in Canada and USD from
+   anywhere else. The country comes from the `CF-IPCountry` header that Cloudflare (free
+   plan) adds when the site's domain runs through Cloudflare's proxy; no visitor data goes
+   to a lookup service. Another CDN: set `GEOIP_COUNTRY_HEADER` to its header (Django's
+   `HTTP_...` name). Without the header (local development) the browser's language region
+   (`en-CA`, `fr-CA`) is used. The guess only picks the prices shown and the default
+   country at sign-up; checkout always uses the account.
 4. Add a webhook endpoint `https://your-domain/api/billing/webhook` for
    `checkout.session.completed`, `customer.subscription.created`, `.updated` and
-   `.deleted`. Put its signing secret in `STRIPE_WEBHOOK_SECRET`.
-5. Turn on the Customer Portal (cancel, update card, invoices) in Stripe settings. If you
-   allow switching plans there, add both products with all four prices; families only
-   ever see prices in their own currency.
-6. Test locally with the Stripe CLI:
+   `.deleted`. Put its signing secret in `STRIPE_WEBHOOK_SECRET`. Each event is handled
+   once (`billing.StripeEvent`), and the handler re-reads the subscription from Stripe, so
+   repeated and out-of-order events are safe.
+5. **Cancelling** is in the parent area (*Cancel subscription*): it sets
+   `cancel_at_period_end`, Premium continues until the paid period ends, and the parent
+   gets one confirmation email (needs the email settings on Render). *Keep my
+   subscription* undoes it before then. The parent area also shows price, currency, next
+   payment and receipts, read live from Stripe.
+   **Refunds** (yearly plans, on request, as the Terms say): in the Stripe Dashboard open
+   the customer's subscription → *Cancel subscription* → *Immediately* → refund
+   *Prorated amount*. Stripe works out the unused days and refunds in the currency
+   paid; the `customer.subscription.deleted` webhook then moves the family to Free.
+   If the family already cancelled at period end, the same steps apply.
+6. Turn on the Customer Portal in Stripe settings for *Update card* and invoices. Turn
+   off "cancel" there (cancelling is in our parent area; if you leave it on, cancelling
+   there works the same way). Turn off switching plans.
+7. Test locally with the Stripe CLI:
    `stripe listen --forward-to localhost:8000/api/billing/webhook`.
-7. Taxes: `STRIPE_AUTOMATIC_TAX=1` turns on Stripe Tax (you still need to register where
+8. Taxes: `STRIPE_AUTOMATIC_TAX=1` turns on Stripe Tax (you still need to register where
    required). Ask an accountant, or consider a merchant of record such as Paddle.
 
 **Launch checklist:** legal review of privacy/terms and a real contact address ·
@@ -181,7 +198,7 @@ requests get 403 `parent_locked`. Plan limits answer 403 with `code: "plan_limit
 | GET | `skills?grade=&country=` | catalog |
 | POST | `worksheets` | `{skill_id, child_id?, mode?, num_problems?, country?}` |
 | GET / POST | `worksheets/{id}`, `/start`, `/submit`, `/retry`, `/print?answer_key=1` | `{id}` is a UUID, or a signed token for visitors |
-| GET / POST | `billing/config?currency=USD|CAD`, `billing/checkout {interval}`, `billing/portal`, `billing/webhook` | Stripe |
+| GET / POST | `billing/config`, `billing/checkout {interval}`, `billing/summary`, `billing/cancel`, `billing/resume`, `billing/portal`, `billing/webhook` | Stripe |
 | GET | `health` | for Render |
 
 Public pages: `/free-math-worksheets/`, `/free-math-worksheets/grade-3/`,

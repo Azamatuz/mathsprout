@@ -135,7 +135,7 @@ CURRENCIES = ("USD", "CAD")
 STRIPE_PRICES = {
     "USD": {"month": os.environ.get("STRIPE_PRICE_MONTHLY_USD", ""),
             "year": os.environ.get("STRIPE_PRICE_YEARLY_USD", ""),
-            "month_cents": 399, "year_cents": 2999},
+            "month_cents": 399, "year_cents": 3199},
     "CAD": {"month": os.environ.get("STRIPE_PRICE_MONTHLY_CAD", ""),
             "year": os.environ.get("STRIPE_PRICE_YEARLY_CAD", ""),
             "month_cents": 499, "year_cents": 3999},
@@ -145,3 +145,7 @@ STRIPE_PRICES = {
 STRIPE_FOUNDING_PROMO_ID = os.environ.get("STRIPE_FOUNDING_PROMO_ID", "")
 FOUNDING_YEAR_CENTS = {"USD": 2299, "CAD": 2999}
 FOUNDING_CACHE_SECONDS = 300   # how long we trust the "spots left" count from Stripe
+# Visitor's country from their IP address: the header the CDN in front of the site adds
+# (Cloudflare, free plan: CF-IPCountry), as Django names it. Canada sees CAD, everyone
+# else USD. Without the header we fall back to the browser's language region.
+GEOIP_COUNTRY_HEADER = os.environ.get("GEOIP_COUNTRY_HEADER", "HTTP_CF_IPCOUNTRY")

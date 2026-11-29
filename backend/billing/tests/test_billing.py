@@ -60,40 +60,51 @@ def test_config_usd(client):
     data = client.get("/api/billing/config").json()
     assert data["enabled"] is True and data["currency"] == "USD"
     assert data["family_children"] == 5 and data["founding"] is None
-    assert data["prices"] == {"month_cents": 399, "year_cents": 2999,
-                              "year_per_month_cents": 250, "save_percent": 37}
+    assert data["prices"] == {"month_cents": 399, "year_cents": 3199, "year_per_month_cents": 267,
+                              "save_cents": 1589, "save_percent": 33}
 
 
 def test_config_cad(client):
-    data = client.get("/api/billing/config?currency=cad").json()
+    data = client.get("/api/billing/config", HTTP_CF_IPCOUNTRY="CA").json()
     assert data["currency"] == "CAD"
-    assert data["prices"] == {"month_cents": 499, "year_cents": 3999,
-                              "year_per_month_cents": 333, "save_percent": 33}
+    assert data["prices"] == {"month_cents": 499, "year_cents": 3999, "year_per_month_cents": 333,
+                              "save_cents": 1989, "save_percent": 33}
 
 
-@pytest.mark.parametrize("header,currency", [
-    ("en-CA,en;q=0.9", "CAD"),
-    ("fr-CA", "CAD"),
-    ("fr_CA", "CAD"),
-    ("en-US,en;q=0.9", "USD"),
-    ("en;q=0.9,fr-CA;q=0.8", "CAD"),       # first tag with a region decides
-    ("en-GB;q=0.5,en-CA;q=0.9", "CAD"),    # ordered by q, not by position
-    ("zh-Hant-TW", "USD"),
-    ("", "USD"),
-    ("garbage;;q=x", "USD"),
+@pytest.mark.parametrize("ip_country,language,currency", [
+    ("CA", "", "CAD"),
+    ("US", "", "USD"),
+    ("GB", "en-GB", "USD"),          # every other country pays in USD
+    ("DE", "en-CA", "USD"),          # the IP address beats the browser's language
+    ("ca", "", "CAD"),
+    ("XX", "fr-CA", "CAD"),          # unknown IP country: fall back to the language region
+    ("T1", "", "USD"),               # Tor
+    ("", "en-CA,en;q=0.9", "CAD"),   # no CDN (local development)
+    ("", "en;q=0.9,fr-CA;q=0.8", "CAD"),
+    ("", "en-GB;q=0.5,en-CA;q=0.9", "CAD"),   # ordered by q, not by position
+    ("", "zh-Hant-TW", "USD"),
+    ("", "garbage;;q=x", "USD"),
+    ("", "", "USD"),
 ])
-def test_visitor_currency_from_accept_language(client, header, currency):
-    assert client.get("/api/billing/config", HTTP_ACCEPT_LANGUAGE=header).json()["currency"] == currency
+def test_visitor_currency_from_ip_country(client, ip_country, language, currency):
+    r = client.get("/api/billing/config", HTTP_CF_IPCOUNTRY=ip_country, HTTP_ACCEPT_LANGUAGE=language)
+    assert r.json()["currency"] == currency
+    assert client.get("/api/auth/me", HTTP_CF_IPCOUNTRY=ip_country, HTTP_ACCEPT_LANGUAGE=language
+                      ).json()["country"] == ("CA" if currency == "CAD" else "US")
 
 
-def test_visitor_toggle_beats_browser_language(client):
-    r = client.get("/api/billing/config?currency=USD", HTTP_ACCEPT_LANGUAGE="fr-CA")
-    assert r.json()["currency"] == "USD"
-    assert client.get("/api/billing/config?currency=EUR").json()["currency"] == "USD"
+def test_visitors_cant_pick_a_currency(client):
+    assert client.get("/api/billing/config?currency=CAD").json()["currency"] == "USD"
+
+
+def test_geoip_header_is_configurable(client, settings):
+    settings.GEOIP_COUNTRY_HEADER = "HTTP_X_COUNTRY"
+    assert client.get("/api/billing/config", HTTP_X_COUNTRY="CA").json()["currency"] == "CAD"
+    assert client.get("/api/billing/config", HTTP_CF_IPCOUNTRY="CA").json()["currency"] == "USD"
 
 
 def test_account_currency_follows_country_then_locks(parent_client, parent):
-    assert parent_client.get("/api/billing/config?currency=CAD").json()["currency"] == "USD"
+    assert parent_client.get("/api/billing/config", HTTP_CF_IPCOUNTRY="CA").json()["currency"] == "USD"
     _set(parent, country="CA")
     data = parent_client.get("/api/billing/config").json()
     assert data["currency"] == "CAD" and data["currency_locked"] is False
@@ -151,9 +162,9 @@ def test_checkout_stripe_error_is_friendly(parent_client, monkeypatch, fake_stri
 
 def test_founding_offer_shown_with_spots_left(client, founding):
     founding["state"]["times_redeemed"] = 58
-    data = client.get("/api/billing/config?currency=CAD").json()
+    data = client.get("/api/billing/config", HTTP_CF_IPCOUNTRY="CA").json()
     assert data["founding"] == {"spots_left": 42, "year_cents": 2999}
-    assert client.get("/api/billing/config?currency=USD").json()["founding"]["year_cents"] == 2299
+    assert client.get("/api/billing/config").json()["founding"]["year_cents"] == 2299
     assert len(founding["calls"]) == 1                     # cached: Stripe asked once
 
 
@@ -238,6 +249,10 @@ def post_event(monkeypatch, event, valid=True):
             raise ValueError("bad signature")
         return json.loads(payload)
     monkeypatch.setattr("billing.stripe_api.verify_webhook", verify)
+    obj = (event.get("data") or {}).get("object") or {}
+    if event.get("type") in ("customer.subscription.created", "customer.subscription.updated"):
+        # the webhook re-reads the subscription from Stripe; here Stripe agrees with the event
+        monkeypatch.setattr("billing.stripe_api.retrieve_subscription", lambda sub_id: obj)
     return Client().post("/api/billing/webhook", data=json.dumps(event), content_type="application/json",
                          HTTP_STRIPE_SIGNATURE="t=1,v1=x")
 

@@ -21,7 +21,7 @@ class UserAdmin(BaseUserAdmin):
     fieldsets = (
         (None, {"fields": ("email", "password")}),
         ("Account", {"fields": ("country", "plan", "guardian_consent_at", "parent_pin")}),
-        ("Billing", {"fields": ("stripe_customer_id", "stripe_subscription_id", "currency",
+        ("Billing", {"fields": ("stripe_customer_id", "stripe_subscription_id", "cancel_at_period_end", "currency",
                                 "subscription_status", "current_period_end")}),
         ("Permissions", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
         ("Dates", {"fields": ("last_login", "date_joined")}),

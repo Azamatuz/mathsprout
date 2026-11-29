@@ -1,0 +1,25 @@
+/* Stylesheet for the public pages Django renders (/free-math-worksheets/...).
+   It is built by Vite from the same files as the Vue app, so both look the same:
+   same font (self-hosted Nunito), colours, header, footer, cards and buttons.
+   Django links it through the {% vite_css %} tag (seo/templatetags/vite.py). */
+@import '@fontsource-variable/nunito/wght.css';
+@import './base.css';
+@import './launch.css';
+
+/* bits only these pages use */
+.crumbs { font-size: 0.9rem; color: var(--ink-soft); }
+.link-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.link-grid h2 { margin-top: 0; font-size: 1.2rem; }
+a.card { display: block; color: inherit; text-decoration: none; }
+a.card:hover { transform: translateY(-2px); }
+.links { padding-left: 1.2rem; margin: 0; }
+.links li { margin: 0.2rem 0; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0 0 1rem; }
+.samples {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem;
+  list-style: none; padding: 0; margin: 0 0 1rem;
+}
+.samples li {
+  background: #fff; border: 3px solid var(--line); border-radius: var(--radius);
+  padding: 0.8rem 1rem; font-size: 1.4rem; font-weight: 700;
+}

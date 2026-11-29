@@ -7,6 +7,14 @@ const api = `http://127.0.0.1:${process.env.API_PORT || 8000}`
 
 export default defineConfig({
   plugins: [vue()],
+  build: {
+    // manifest.json lets Django find the hashed file name of site-pages.css,
+    // the stylesheet its public pages share with the app.
+    manifest: true,
+    rollupOptions: {
+      input: { main: 'index.html', 'site-pages': 'src/styles/site-pages.css' },
+    },
+  },
   server: {
     port: 5173,
     proxy: {

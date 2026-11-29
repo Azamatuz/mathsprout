@@ -10,8 +10,22 @@ import stripe
 from django.conf import settings
 
 
+def _has_ids(prices: dict) -> bool:
+    return bool(prices.get("month") and prices.get("year"))
+
+
 def enabled() -> bool:
-    return bool(settings.STRIPE_SECRET_KEY and settings.STRIPE_PRICE_MONTHLY and settings.STRIPE_PRICE_YEARLY)
+    """Billing is on when there's a secret key and the USD prices (the fallback)."""
+    return bool(settings.STRIPE_SECRET_KEY and _has_ids(settings.PRICES["US"]))
+
+
+def prices_for(country: str) -> dict:
+    """The price set for a country: its own currency if its Stripe prices are set
+    (or billing is off and we're only showing labels), otherwise USD."""
+    own = settings.PRICES.get(country)
+    if own and (_has_ids(own) or not enabled()):
+        return own
+    return settings.PRICES["US"]
 
 
 def _client() -> stripe.StripeClient:

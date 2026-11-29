@@ -29,10 +29,17 @@ def _bad(message, code=status.HTTP_400_BAD_REQUEST):
 
 @api_view(["GET"])
 def config(request):
-    """What the pricing page needs: is billing on, and the price labels."""
+    """What the pricing page needs: is billing on, the currency and the price labels.
+    The account's country wins; visitors pass ?country=US|CA."""
+    if request.user.is_authenticated:
+        country = request.user.country
+    else:
+        country = str(request.query_params.get("country", "US")).upper()
+    prices = stripe_api.prices_for(country)
     return Response({
         "enabled": stripe_api.enabled(),
-        "prices": {"month": settings.PRICE_LABEL_MONTHLY, "year": settings.PRICE_LABEL_YEARLY},
+        "currency": prices["currency"],
+        "prices": {"month": prices["label_month"], "year": prices["label_year"]},
     })
 
 
@@ -49,17 +56,22 @@ def checkout(request):
     if user.plan == User.Plan.PREMIUM:
         return _bad("You already have Premium. Use 'Manage subscription' to change it.")
     interval = (request.data or {}).get("interval") if isinstance(request.data, dict) else None
-    price = {"month": settings.STRIPE_PRICE_MONTHLY, "year": settings.STRIPE_PRICE_YEARLY}.get(interval)
-    if not price:
+    if interval not in ("month", "year"):
         return _bad("Choose monthly or yearly.")
-    if not user.stripe_customer_id:
-        user.stripe_customer_id = stripe_api.create_customer(user.email, user.pk)
-        user.save(update_fields=["stripe_customer_id"])
-    url = stripe_api.create_checkout_session(
-        customer_id=user.stripe_customer_id, price_id=price, user_id=user.pk,
-        success_url=f"{settings.SITE_URL}/parent?billing=success",
-        cancel_url=f"{settings.SITE_URL}/pricing",
-    )
+    price = stripe_api.prices_for(user.country)[interval]   # CAD for Canadian accounts
+    try:
+        if not user.stripe_customer_id:
+            user.stripe_customer_id = stripe_api.create_customer(user.email, user.pk)
+            user.save(update_fields=["stripe_customer_id"])
+        url = stripe_api.create_checkout_session(
+            customer_id=user.stripe_customer_id, price_id=price, user_id=user.pk,
+            success_url=f"{settings.SITE_URL}/parent?billing=success",
+            cancel_url=f"{settings.SITE_URL}/pricing",
+        )
+    except Exception:  # e.g. Stripe down, or a customer who already paid in the other currency
+        log.exception("Stripe checkout failed for user %s", user.pk)
+        return _bad("We couldn't open the payment page. Please try again later or contact us.",
+                    status.HTTP_502_BAD_GATEWAY)
     return Response({"url": url})
 
 

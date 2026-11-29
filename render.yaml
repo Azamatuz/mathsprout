@@ -59,6 +59,14 @@ envVarGroups:
         value: "$5.99 / month"
       - key: PRICE_LABEL_YEARLY
         value: "$39 / year"
+      - key: STRIPE_PRICE_MONTHLY_CAD   # Canadian prices (optional; without them Canada pays USD)
+        sync: false
+      - key: STRIPE_PRICE_YEARLY_CAD
+        sync: false
+      - key: PRICE_LABEL_MONTHLY_CAD
+        value: "$7.99 / month"
+      - key: PRICE_LABEL_YEARLY_CAD
+        value: "$49 / year"
       - key: DEFAULT_FROM_EMAIL
         sync: false
       - key: EMAIL_HOST

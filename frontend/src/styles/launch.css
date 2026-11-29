@@ -11,6 +11,9 @@
 @media (max-width: 900px) { .hide-small { display: none; } }
 
 /* pricing */
+.price-country { margin: 0 0 1rem; }
+.price-country .field.inline { display: inline-flex; align-items: center; gap: 0.6rem; }
+.price-country select { width: auto; }
 .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; align-items: stretch; }
 .price-card { display: flex; flex-direction: column; gap: 0.4rem; border: 3px solid transparent; }
 .price-card ul { padding-left: 1.2rem; margin: 0.4rem 0 1rem; flex: 1; }

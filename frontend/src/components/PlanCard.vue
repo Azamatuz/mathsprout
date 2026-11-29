@@ -1,13 +1,14 @@
 <script setup>
 // The parent's plan: upgrade (Stripe Checkout) or manage (Stripe Customer Portal).
 // Shown only in the parent area: kids never see upgrade prompts.
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { api } from '../api.js'
 import { useAuth } from '../stores/auth.js'
 import { errorText, t } from '../strings.js'
 
 const auth = useAuth()
 const prices = ref({ month: '', year: '' })
+const currency = ref('')
 const busy = ref(false)
 const error = ref('')
 
@@ -16,13 +17,18 @@ const renews = computed(() =>
   auth.user?.current_period_end ? new Date(auth.user.current_period_end).toLocaleDateString() : '',
 )
 
-onMounted(async () => {
+// The server picks the currency from the account's country (CAD for Canada),
+// so reload when the parent changes the country in settings.
+async function loadPrices() {
   try {
-    prices.value = (await api.billingConfig()).prices
+    const config = await api.billingConfig()
+    prices.value = config.prices
+    currency.value = config.currency
   } catch {
     /* labels are optional */
   }
-})
+}
+watch(() => auth.user?.country, loadPrices, { immediate: true })
 
 async function go(request) {
   busy.value = true
@@ -56,7 +62,8 @@ async function go(request) {
           {{ t('plan.monthly') }} · {{ prices.month }}
         </button>
       </div>
-      <p v-else class="muted small">{{ t('plan.off') }}</p>
+      <p v-if="auth.user.billing_enabled && currency" class="muted small">{{ t('plan.currency', { currency }) }}</p>
+      <p v-else-if="!auth.user.billing_enabled" class="muted small">{{ t('plan.off') }}</p>
       <p class="muted small">{{ t('plan.dailyNote', { n: auth.limits.daily_worksheets }) }}</p>
     </template>
   </div>

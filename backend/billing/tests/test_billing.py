@@ -33,12 +33,12 @@ def fake_stripe(monkeypatch):
 def test_config(client):
     data = client.get("/api/billing/config").json()
     assert data["enabled"] is True and data["currency"] == "USD"
-    assert data["prices"] == {"month": "$5.99 / month", "year": "$39 / year"}
+    assert data["prices"] == {"month": "$3.99 / month", "year": "$39 / year"}
 
 
 def test_config_for_canadian_visitor_and_account(client, parent_client, parent):
     data = client.get("/api/billing/config?country=ca").json()
-    assert data["currency"] == "CAD" and data["prices"]["month"] == "$7.99 / month"
+    assert data["currency"] == "CAD" and data["prices"]["month"] == "$4.99 / month"
     assert client.get("/api/billing/config?country=XX").json()["currency"] == "USD"
     # a logged-in account's country wins over the query string
     parent.country = "CA"

@@ -51,6 +51,8 @@ def user_payload(request) -> dict:
         "country": u.country,
         "plan": plan_key(u),               # "free" | "premium" | "teacher"
         "limits": limits(u),
+        "currency": u.billing_currency,        # what this family pays in
+        "currency_locked": bool(u.currency),   # subscribed once: can't change any more
         "subscription_status": u.subscription_status,
         "current_period_end": u.current_period_end,
         "billing_enabled": stripe_api.enabled(),

@@ -26,40 +26,117 @@ def fake_stripe(monkeypatch):
     monkeypatch.setattr("billing.stripe_api.create_checkout_session", record("checkout", "https://checkout.stripe.test/s"))
     monkeypatch.setattr("billing.stripe_api.create_portal_session", record("portal", "https://billing.stripe.test/p"))
     monkeypatch.setattr("billing.stripe_api.retrieve_subscription", record(
-        "retrieve", {"id": "sub_1", "status": "active", "items": {"data": [{"current_period_end": PERIOD_END}]}}))
+        "retrieve", {"id": "sub_1", "status": "active", "currency": "cad",
+                     "items": {"data": [{"current_period_end": PERIOD_END}]}}))
     return calls
 
 
-def test_config(client):
+FOUNDING = {"active": True, "max_redemptions": 100, "times_redeemed": 0}
+
+
+@pytest.fixture
+def founding(monkeypatch, settings):
+    """The founding-family promotion code, with a fake redemption count."""
+    settings.STRIPE_FOUNDING_PROMO_ID = "promo_founding"
+    state = dict(FOUNDING)
+    calls = []
+
+    def status(promo_id):
+        calls.append(promo_id)
+        return dict(state)
+    monkeypatch.setattr("billing.stripe_api.promotion_code_status", status)
+    return {"state": state, "calls": calls}
+
+
+def _set(user, **fields):
+    for k, v in fields.items():
+        setattr(user, k, v)
+    user.save()
+
+
+# --- prices and currency ------------------------------------------------------
+
+def test_config_usd(client):
     data = client.get("/api/billing/config").json()
     assert data["enabled"] is True and data["currency"] == "USD"
-    assert data["prices"] == {"month": "$3.99 / month", "year": "$39 / year"}
+    assert data["family_children"] == 5 and data["founding"] is None
+    assert data["prices"] == {"month_cents": 399, "year_cents": 2999,
+                              "year_per_month_cents": 250, "save_percent": 37}
 
 
-def test_config_for_canadian_visitor_and_account(client, parent_client, parent):
-    data = client.get("/api/billing/config?country=ca").json()
-    assert data["currency"] == "CAD" and data["prices"]["month"] == "$4.99 / month"
-    assert client.get("/api/billing/config?country=XX").json()["currency"] == "USD"
-    # a logged-in account's country wins over the query string
-    parent.country = "CA"
-    parent.save()
-    assert parent_client.get("/api/billing/config?country=US").json()["currency"] == "CAD"
+def test_config_cad(client):
+    data = client.get("/api/billing/config?currency=cad").json()
+    assert data["currency"] == "CAD"
+    assert data["prices"] == {"month_cents": 499, "year_cents": 3999,
+                              "year_per_month_cents": 333, "save_percent": 33}
+
+
+@pytest.mark.parametrize("header,currency", [
+    ("en-CA,en;q=0.9", "CAD"),
+    ("fr-CA", "CAD"),
+    ("fr_CA", "CAD"),
+    ("en-US,en;q=0.9", "USD"),
+    ("en;q=0.9,fr-CA;q=0.8", "CAD"),       # first tag with a region decides
+    ("en-GB;q=0.5,en-CA;q=0.9", "CAD"),    # ordered by q, not by position
+    ("zh-Hant-TW", "USD"),
+    ("", "USD"),
+    ("garbage;;q=x", "USD"),
+])
+def test_visitor_currency_from_accept_language(client, header, currency):
+    assert client.get("/api/billing/config", HTTP_ACCEPT_LANGUAGE=header).json()["currency"] == currency
+
+
+def test_visitor_toggle_beats_browser_language(client):
+    r = client.get("/api/billing/config?currency=USD", HTTP_ACCEPT_LANGUAGE="fr-CA")
+    assert r.json()["currency"] == "USD"
+    assert client.get("/api/billing/config?currency=EUR").json()["currency"] == "USD"
+
+
+def test_account_currency_follows_country_then_locks(parent_client, parent):
+    assert parent_client.get("/api/billing/config?currency=CAD").json()["currency"] == "USD"
+    _set(parent, country="CA")
+    data = parent_client.get("/api/billing/config").json()
+    assert data["currency"] == "CAD" and data["currency_locked"] is False
+    _set(parent, currency="CAD", country="US")       # subscribed in CAD, then moved
+    data = parent_client.get("/api/billing/config").json()
+    assert data["currency"] == "CAD" and data["currency_locked"] is True
+    me = parent_client.get("/api/auth/me").json()
+    assert me["currency"] == "CAD" and me["currency_locked"] is True
+
+
+def test_billing_needs_all_four_prices(settings, client):
+    settings.STRIPE_PRICES = {**settings.STRIPE_PRICES,
+                              "CAD": {**settings.STRIPE_PRICES["CAD"], "year": ""}}
+    assert client.get("/api/billing/config").json()["enabled"] is False
+
+
+# --- checkout -----------------------------------------------------------------
+
+def test_checkout(parent_client, parent, fake_stripe):
+    r = parent_client.post("/api/billing/checkout", {"interval": "year"}, format="json")
+    assert r.status_code == 200 and r.json()["url"].startswith("https://checkout.stripe.test")
+    kwargs = fake_stripe["checkout"][0]
+    assert kwargs["price_id"] == "price_year_usd" and kwargs["customer_id"] == "cus_123"
+    assert kwargs["user_id"] == parent.pk and not kwargs.get("promotion_code")
+    parent.refresh_from_db()
+    assert parent.stripe_customer_id == "cus_123" and parent.plan == "free"   # only webhooks change the plan
+    assert parent.currency == ""                                              # locked only once paid
+    parent_client.post("/api/billing/checkout", {"interval": "month"}, format="json")
+    assert len(fake_stripe["customer"]) == 1                                  # customer is reused
+    assert fake_stripe["checkout"][1]["price_id"] == "price_month_usd"
 
 
 def test_canadian_account_checks_out_in_cad(parent_client, parent, fake_stripe):
-    parent.country = "CA"
-    parent.save()
+    _set(parent, country="CA")
     parent_client.post("/api/billing/checkout", {"interval": "month"}, format="json")
-    assert fake_stripe["checkout"][0]["price_id"] == "price_month_cad"
-
-
-def test_cad_falls_back_to_usd_without_cad_prices(parent_client, parent, fake_stripe, settings):
-    settings.PRICES = {**settings.PRICES, "CA": {**settings.PRICES["CA"], "month": "", "year": ""}}
-    parent.country = "CA"
-    parent.save()
-    assert parent_client.get("/api/billing/config").json()["currency"] == "USD"
     parent_client.post("/api/billing/checkout", {"interval": "year"}, format="json")
-    assert fake_stripe["checkout"][0]["price_id"] == "price_year"
+    assert [c["price_id"] for c in fake_stripe["checkout"]] == ["price_month_cad", "price_year_cad"]
+
+
+def test_locked_currency_wins_over_country(parent_client, parent, fake_stripe):
+    _set(parent, country="CA", currency="USD")   # subscribed in USD before moving
+    parent_client.post("/api/billing/checkout", {"interval": "year"}, format="json")
+    assert fake_stripe["checkout"][0]["price_id"] == "price_year_usd"
 
 
 def test_checkout_stripe_error_is_friendly(parent_client, monkeypatch, fake_stripe):
@@ -70,16 +147,60 @@ def test_checkout_stripe_error_is_friendly(parent_client, monkeypatch, fake_stri
     assert r.status_code == 502 and "payment page" in r.json()["error"]
 
 
-def test_checkout(parent_client, parent, fake_stripe):
-    r = parent_client.post("/api/billing/checkout", {"interval": "year"}, format="json")
-    assert r.status_code == 200 and r.json()["url"].startswith("https://checkout.stripe.test")
-    kwargs = fake_stripe["checkout"][0]
-    assert kwargs["price_id"] == "price_year" and kwargs["customer_id"] == "cus_123"
-    assert kwargs["user_id"] == parent.pk
-    parent.refresh_from_db()
-    assert parent.stripe_customer_id == "cus_123" and parent.plan == "free"   # only webhooks change the plan
+# --- founding-family offer ----------------------------------------------------
+
+def test_founding_offer_shown_with_spots_left(client, founding):
+    founding["state"]["times_redeemed"] = 58
+    data = client.get("/api/billing/config?currency=CAD").json()
+    assert data["founding"] == {"spots_left": 42, "year_cents": 2999}
+    assert client.get("/api/billing/config?currency=USD").json()["founding"]["year_cents"] == 2299
+    assert len(founding["calls"]) == 1                     # cached: Stripe asked once
+
+
+@pytest.mark.parametrize("state", [
+    {"times_redeemed": 100},
+    {"times_redeemed": 120},
+    {"active": False},
+    {"max_redemptions": None},
+])
+def test_founding_offer_hidden_when_over(client, founding, state):
+    founding["state"].update(state)
+    assert client.get("/api/billing/config").json()["founding"] is None
+
+
+def test_founding_offer_hidden_when_stripe_fails(client, founding, monkeypatch):
+    def boom(promo_id):
+        raise RuntimeError("stripe down")
+    monkeypatch.setattr("billing.stripe_api.promotion_code_status", boom)
+    assert client.get("/api/billing/config").json()["founding"] is None
+
+
+def test_founding_code_applied_to_yearly_only(parent_client, fake_stripe, founding):
+    parent_client.post("/api/billing/checkout", {"interval": "year"}, format="json")
     parent_client.post("/api/billing/checkout", {"interval": "month"}, format="json")
-    assert len(fake_stripe["customer"]) == 1                                  # customer is reused
+    year, month = fake_stripe["checkout"]
+    assert year["promotion_code"] == "promo_founding"
+    assert not month.get("promotion_code")
+
+
+def test_founding_code_not_applied_when_over(parent_client, fake_stripe, founding):
+    founding["state"]["times_redeemed"] = 100
+    parent_client.post("/api/billing/checkout", {"interval": "year"}, format="json")
+    assert not fake_stripe["checkout"][0].get("promotion_code")
+
+
+def test_founding_code_refused_falls_back_to_normal_price(parent_client, monkeypatch, fake_stripe, founding):
+    calls = []
+
+    def checkout(**kwargs):
+        calls.append(kwargs)
+        if kwargs.get("promotion_code"):
+            raise RuntimeError("This promotion code has been used up")
+        return "https://checkout.stripe.test/normal"
+    monkeypatch.setattr("billing.stripe_api.create_checkout_session", checkout)
+    r = parent_client.post("/api/billing/checkout", {"interval": "year"}, format="json")
+    assert r.status_code == 200 and r.json()["url"].endswith("/normal")
+    assert calls[0]["promotion_code"] == "promo_founding" and not calls[1].get("promotion_code")
 
 
 def test_checkout_validation(parent_client, client, parent, fake_stripe):
@@ -134,6 +255,7 @@ def test_checkout_completed_turns_on_premium(monkeypatch, parent, fake_stripe):
     assert parent.plan == "premium" and parent.subscription_status == "active"
     assert parent.stripe_customer_id == "cus_123" and parent.stripe_subscription_id == "sub_1"
     assert int(parent.current_period_end.timestamp()) == PERIOD_END
+    assert parent.currency == "CAD"                       # locked from the subscription
     # the same event again changes nothing
     assert post_event(monkeypatch, event).status_code == 200
     parent.refresh_from_db()
@@ -166,3 +288,20 @@ def test_webhook_unknown_customer_is_ignored(monkeypatch, parent):
 def test_webhook_off_without_secret(settings, parent):
     settings.STRIPE_WEBHOOK_SECRET = ""
     assert Client().post("/api/billing/webhook", data="{}", content_type="application/json").status_code == 503
+
+
+def test_currency_lock_survives_cancel_and_never_flips(monkeypatch, parent):
+    _set(parent, stripe_customer_id="cus_7")
+
+    def sub_event(kind, currency):
+        return {"type": kind, "data": {"object": {"id": "sub_7", "customer": "cus_7", "status": "active",
+                                                  "currency": currency, "current_period_end": PERIOD_END}}}
+    post_event(monkeypatch, sub_event("customer.subscription.created", "usd"))
+    parent.refresh_from_db()
+    assert parent.currency == "USD" and parent.plan == "premium"
+    post_event(monkeypatch, sub_event("customer.subscription.deleted", "usd"))
+    parent.refresh_from_db()
+    assert parent.currency == "USD" and parent.plan == "free"    # still locked after cancelling
+    post_event(monkeypatch, sub_event("customer.subscription.created", "cad"))   # shouldn't happen
+    parent.refresh_from_db()
+    assert parent.currency == "USD"

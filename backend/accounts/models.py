@@ -34,6 +34,10 @@ class UserManager(BaseUserManager):
         return self._create_user(email, password, **extra)
 
 
+def currency_for_country(country: str) -> str:
+    return "CAD" if country == "CA" else "USD"
+
+
 class User(AbstractBaseUser, PermissionsMixin):
     """A parent or teacher. Email is the username (stored lowercase).
 
@@ -62,6 +66,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     stripe_subscription_id = models.CharField(max_length=64, blank=True)
     subscription_status = models.CharField(max_length=32, blank=True)
     current_period_end = models.DateTimeField(null=True, blank=True)
+    # "USD" or "CAD", set from Stripe the first time the family subscribes and never
+    # changed after that: a Stripe customer can't switch currency. Blank = not yet chosen.
+    currency = models.CharField(max_length=3, blank=True)
     # Optional 4-digit PIN guarding the parent area, stored hashed like a password.
     parent_pin = models.CharField(max_length=128, blank=True)
     guardian_consent_at = models.DateTimeField(null=True, blank=True)
@@ -71,6 +78,11 @@ class User(AbstractBaseUser, PermissionsMixin):
     date_joined = models.DateTimeField(default=timezone.now)
 
     objects = UserManager()
+
+    @property
+    def billing_currency(self) -> str:
+        """The locked currency, or the one that goes with the account's country."""
+        return self.currency or currency_for_country(self.country)
 
     USERNAME_FIELD = "email"
     EMAIL_FIELD = "email"

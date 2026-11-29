@@ -65,15 +65,17 @@ cd frontend; npm test
 
 ## Plans
 
-| | Visitor | Free parent | Premium parent | Teacher (free) |
+| | Visitor | Free parent | Premium family | Teacher (free) |
 |---|---|---|---|---|
+| Price | – | free | US$3.99/mo or US$29.99/yr · CA$4.99/mo or CA$39.99/yr | free |
 | Child profiles | – | 1 | 5 | none, by design |
 | Practice worksheets | samples (not stored) | 5 per child per day | unlimited | samples |
 | Stats history | – | 7 days | full | – |
 | Printables | 12 problems | 12 problems | 12/20/30 | 12/20/30 |
 | Answer keys | – | – | ✓ | ✓ |
 
-Limits live in `settings.PLANS` and are enforced by the API. Kids never see upgrade
+Limits live in `settings.PLAN_LIMITS` and the API enforces them only from there
+(through `accounts/plans.py`). Premium is **one subscription per family**, not per child. Kids never see upgrade
 prompts: when the daily limit is reached they get "Great work! Come back tomorrow".
 Retries of missed problems don't count towards the daily limit.
 
@@ -117,21 +119,45 @@ Retries of missed problems don't count towards the daily limit.
 4. Create a superuser once: Render shell → `python manage.py createsuperuser`.
 5. Custom domain: add it in Render, then optionally move DNS to Cloudflare (proxied).
 
-**Stripe setup:**
-1. Create a product "MathSprout Premium" with four recurring prices:
-   USD $5.99/month and $39/year → `STRIPE_PRICE_MONTHLY` / `STRIPE_PRICE_YEARLY`;
-   CAD $7.99/month and $49/year → `STRIPE_PRICE_MONTHLY_CAD` / `STRIPE_PRICE_YEARLY_CAD`.
-   Accounts set to Canada check out in CAD, everyone else in USD (the CAD prices are
-   optional: without them Canada gets USD). If you change an amount in Stripe, update
-   the matching `PRICE_LABEL_*` text too. In the Customer Portal, list the prices of
-   both currencies so subscribers can switch monthly ⇄ yearly in their own currency.
-2. Add a webhook endpoint `https://your-domain/api/billing/webhook` for
+**Stripe setup** (do it all in test mode first):
+1. **Two products, four prices.** Monthly and yearly must be separate products, so the
+   founding coupon can be limited to yearly:
+
+   | Product | USD price → env var | CAD price → env var |
+   |---|---|---|
+   | MathSprout Premium – Monthly | US$3.99 / month → `STRIPE_PRICE_MONTHLY_USD` | CA$4.99 / month → `STRIPE_PRICE_MONTHLY_CAD` |
+   | MathSprout Premium – Yearly | US$29.99 / year → `STRIPE_PRICE_YEARLY_USD` | CA$39.99 / year → `STRIPE_PRICE_YEARLY_CAD` |
+
+   Billing only switches on when all four are set. The site shows prices from
+   `settings.STRIPE_PRICES` (in cents) and computes "Save 37%" and "US$2.50/mo billed
+   yearly" from them: **if you change a price in Stripe, change it there too.**
+2. **Founding-family offer (first 100 families, yearly only, locked in):**
+   * Coupon: *Amount off* US$7.00 with a CAD option of CA$10.00 (so US$29.99 → US$22.99
+     and CA$39.99 → CA$29.99), **Duration: Forever**, *Apply to specific products*:
+     only "MathSprout Premium – Yearly".
+   * Promotion code on that coupon: **Limit to 100 redemptions**; under restrictions,
+     a minimum order of US$20 / CA$25 (a second guard against use on monthly).
+   * Put the promotion code's **id** (`promo_...`, not the customer-facing code) in
+     `STRIPE_FOUNDING_PROMO_ID` and its prices in `FOUNDING_YEAR_CENTS` if you change them.
+   * The pricing page shows the banner with the spots left (re-read from Stripe every
+     5 minutes) and hides it at 0. While spots remain, yearly checkout applies the code
+     automatically; the "add promotion code" box comes back when the offer is over.
+   * "Forever" keeps the discount for as long as that subscription stays active. If a
+     founding family cancels and subscribes again later, they pay the normal price.
+3. **Currency.** A family pays in CAD if its country is Canada, otherwise USD. The first
+   paid subscription locks `User.currency` (from Stripe's webhook); after that checkout
+   always uses that currency, even if the family changes country (Stripe customers can't
+   switch currency). Visitors see CAD when their browser's language region is Canada
+   (`en-CA`, `fr-CA`), otherwise USD, and can switch with the CAD / USD toggle.
+4. Add a webhook endpoint `https://your-domain/api/billing/webhook` for
    `checkout.session.completed`, `customer.subscription.created`, `.updated` and
    `.deleted`. Put its signing secret in `STRIPE_WEBHOOK_SECRET`.
-3. Turn on the Customer Portal (cancel, switch plan, update card) in Stripe settings.
-4. Test locally with the Stripe CLI:
+5. Turn on the Customer Portal (cancel, update card, invoices) in Stripe settings. If you
+   allow switching plans there, add both products with all four prices; families only
+   ever see prices in their own currency.
+6. Test locally with the Stripe CLI:
    `stripe listen --forward-to localhost:8000/api/billing/webhook`.
-5. Taxes: `STRIPE_AUTOMATIC_TAX=1` turns on Stripe Tax (you still need to register where
+7. Taxes: `STRIPE_AUTOMATIC_TAX=1` turns on Stripe Tax (you still need to register where
    required). Ask an accountant, or consider a merchant of record such as Paddle.
 
 **Launch checklist:** legal review of privacy/terms and a real contact address ·
@@ -155,7 +181,7 @@ requests get 403 `parent_locked`. Plan limits answer 403 with `code: "plan_limit
 | GET | `skills?grade=&country=` | catalog |
 | POST | `worksheets` | `{skill_id, child_id?, mode?, num_problems?, country?}` |
 | GET / POST | `worksheets/{id}`, `/start`, `/submit`, `/retry`, `/print?answer_key=1` | `{id}` is a UUID, or a signed token for visitors |
-| GET / POST | `billing/config?country=`, `billing/checkout {interval}`, `billing/portal`, `billing/webhook` | Stripe |
+| GET / POST | `billing/config?currency=USD|CAD`, `billing/checkout {interval}`, `billing/portal`, `billing/webhook` | Stripe |
 | GET | `health` | for Render |
 
 Public pages: `/free-math-worksheets/`, `/free-math-worksheets/grade-3/`,
@@ -168,8 +194,8 @@ Public pages: `/free-math-worksheets/`, `/free-math-worksheets/grade-3/`,
   `practice/worksheets.py` if a generator's output changes for the same seed.
 * **Answers stay on the server** until submission; answer keys only for print-mode
   sheets of the account that made them, on a plan with answer keys.
-* **Country** picks US or Canadian content (coin skills today) and the currency
-  (USD or CAD). Kids' content follows the account; visitors choose on the pricing page.
+* **Country** picks US or Canadian content (coin skills today) and, until the family
+  first subscribes, the currency (USD or CAD). After that the currency is locked.
 * **The plan only changes through verified Stripe webhooks**, never through the browser.
 * **Adding a skill:** generator in `practice/generators/`, register it in
   `practice/skills.py`, add a range rule in `practice/tests/test_generators.py`. Its

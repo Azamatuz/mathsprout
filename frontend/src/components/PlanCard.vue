@@ -5,10 +5,11 @@ import { computed, ref, watch } from 'vue'
 import { api } from '../api.js'
 import { useAuth } from '../stores/auth.js'
 import { errorText, t } from '../strings.js'
+import { priceTexts } from '../utils/pricing.js'
 
 const auth = useAuth()
-const prices = ref({ month: '', year: '' })
-const currency = ref('')
+const config = ref({})
+const texts = computed(() => priceTexts(config.value))
 const busy = ref(false)
 const error = ref('')
 
@@ -17,13 +18,11 @@ const renews = computed(() =>
   auth.user?.current_period_end ? new Date(auth.user.current_period_end).toLocaleDateString() : '',
 )
 
-// The server picks the currency from the account's country (CAD for Canada),
+// The server picks the family's currency (locked once subscribed, else by country),
 // so reload when the parent changes the country in settings.
 async function loadPrices() {
   try {
-    const config = await api.billingConfig()
-    prices.value = config.prices
-    currency.value = config.currency
+    config.value = await api.billingConfig()
   } catch {
     /* labels are optional */
   }
@@ -54,15 +53,22 @@ async function go(request) {
     </template>
     <template v-else>
       <p class="muted">{{ t('plan.upgradeText') }}</p>
-      <div v-if="auth.user.billing_enabled" class="form-actions">
+      <p v-if="texts?.founding" class="notice small">
+        🌱 {{ t('plan.founding', { price: texts.founding.year, n: texts.founding.spotsLeft }) }}
+      </p>
+      <div v-if="auth.user.billing_enabled && texts" class="form-actions">
         <button type="button" class="btn primary small" :disabled="busy" @click="go(() => api.checkout('year'))">
-          {{ t('plan.yearly') }} · {{ prices.year }}
+          {{ t('plan.yearly') }} · {{ texts.founding ? texts.founding.year : texts.year }}
+          <span v-if="texts.founding" class="was small">{{ texts.year }}</span>
+          <span class="tag save-tag">{{ texts.save }}</span>
         </button>
         <button type="button" class="btn ghost small" :disabled="busy" @click="go(() => api.checkout('month'))">
-          {{ t('plan.monthly') }} · {{ prices.month }}
+          {{ t('plan.monthly') }} · {{ texts.month }}
         </button>
       </div>
-      <p v-if="auth.user.billing_enabled && currency" class="muted small">{{ t('plan.currency', { currency }) }}</p>
+      <p v-if="auth.user.billing_enabled && texts" class="muted small">
+        {{ texts.yearPerMonth }} · {{ t('plan.currency', { currency: config.currency }) }}
+      </p>
       <p v-else-if="!auth.user.billing_enabled" class="muted small">{{ t('plan.off') }}</p>
       <p class="muted small">{{ t('plan.dailyNote', { n: auth.limits.daily_worksheets }) }}</p>
     </template>

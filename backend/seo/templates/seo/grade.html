@@ -8,10 +8,10 @@
 <p>Pick a skill to see sample problems and print a free worksheet. Grade levels are a guide: use whatever level fits.</p>
 {% for strand, skills in info.strands.items %}
 <h2>{{ strand }}</h2>
-<div class="grid">
+<div class="link-grid">
   {% for s in skills %}
-  <a class="card" href="{{ s.url }}" style="text-decoration:none;color:inherit">
-    <strong>{{ s.title }}</strong><br><span class="muted">{{ s.description }}</span>
+  <a class="card" href="{{ s.url }}">
+    <span class="skill-title">{{ s.title }}</span><span class="skill-desc">{{ s.description }}</span>
   </a>
   {% endfor %}
 </div>

@@ -59,3 +59,27 @@ def test_spa_fallback(web, settings, tmp_path):
     r = web.get("/parent/children/3")
     assert r.status_code == 200 and b"id=app" in r.content
     assert web.get("/api/nope").status_code == 404                 # API paths never fall through
+
+
+def test_pages_use_the_app_stylesheet_from_vite_in_dev(web, settings):
+    settings.DEBUG = True
+    html = web.get("/free-math-worksheets/").content.decode()
+    assert '<link rel="stylesheet" href="/src/styles/site-pages.css">' in html
+    assert 'class="site-header"' in html and 'class="site-footer"' in html
+
+
+def test_pages_use_the_built_stylesheet_in_production(web, settings, tmp_path):
+    settings.DEBUG = False
+    settings.FRONTEND_DIST = tmp_path
+    (tmp_path / ".vite").mkdir()
+    (tmp_path / ".vite" / "manifest.json").write_text(
+        '{"src/styles/site-pages.css": {"file": "assets/site-pages-abc123.css"}}')
+    html = web.get("/free-math-worksheets/grade-3/").content.decode()
+    assert '<link rel="stylesheet" href="/assets/site-pages-abc123.css">' in html
+
+
+def test_pages_still_render_without_a_build(web, settings, tmp_path):
+    settings.DEBUG = False
+    settings.FRONTEND_DIST = tmp_path
+    r = web.get("/free-math-worksheets/")
+    assert r.status_code == 200 and b'rel="stylesheet"' not in r.content

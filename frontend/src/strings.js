@@ -105,7 +105,9 @@ const en = {
     teacherCta: 'Free teacher account',
     soon: 'Payments are not switched on yet.',
     current: 'Your plan',
-    note: 'Prices in USD. Cancel any time from your parent area.',
+    note: 'Prices in {currency}. Cancel any time from your parent area.',
+    pricesFor: 'Show prices for',
+    accountCountry: 'Prices for your account’s country ({country}). You can change it in the parent area.',
   },
   teachers: {
     title: 'Free math worksheets for teachers',
@@ -161,6 +163,7 @@ const en = {
     off: 'Payments are not switched on yet.',
     limitKids: 'The free plan has {n} child profile. Upgrade for up to 5.',
     dailyNote: 'Free plan: {n} worksheets per child per day.',
+    currency: 'Prices in {currency}.',
   },
   deleteAccount: {
     title: 'Delete account',

@@ -5,7 +5,9 @@ from .base import BASE_DIR, REST_FRAMEWORK
 DEBUG = True
 SECRET_KEY = "dev-only-insecure-key-change-me"
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
-CSRF_TRUSTED_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
+# 5173 is the usual Vite port; 5180 lets a second copy run next to the first one
+CSRF_TRUSTED_ORIGINS = [f"http://{host}:{port}" for host in ("localhost", "127.0.0.1")
+                        for port in (5173, 5174, 5180)]
 
 DATABASES = {
     "default": {

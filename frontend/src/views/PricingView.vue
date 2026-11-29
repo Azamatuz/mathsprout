@@ -1,23 +1,29 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '../api.js'
 import { useAuth } from '../stores/auth.js'
+import { usePrefs } from '../stores/prefs.js'
 import { errorText, t, tl } from '../strings.js'
 
 const router = useRouter()
 const auth = useAuth()
-const config = ref({ enabled: false, prices: { month: '', year: '' } })
+const prefs = usePrefs()
+const config = ref({ enabled: false, currency: 'USD', prices: { month: '', year: '' } })
+// Accounts pay in their country's currency; visitors can switch (remembered with
+// their country preference, which also picks US or Canadian coin skills).
+const country = computed(() => prefs.current)
 const busy = ref(false)
 const error = ref('')
 
-onMounted(async () => {
+async function loadConfig() {
   try {
-    config.value = await api.billingConfig()
+    config.value = await api.billingConfig(auth.isAuthed ? null : country.value)
   } catch {
     /* show the page without prices */
   }
-})
+}
+watch(country, loadConfig, { immediate: true })
 
 async function buy(interval) {
   error.value = ''
@@ -40,6 +46,16 @@ async function buy(interval) {
     <p class="lead">{{ t('pricing.text') }}</p>
   </section>
   <p v-if="error" class="error" role="alert">{{ error }}</p>
+  <div class="center price-country">
+    <label v-if="!auth.isAuthed" class="field inline">
+      <span>{{ t('pricing.pricesFor') }}</span>
+      <select :value="prefs.country" @change="prefs.setCountry($event.target.value)">
+        <option value="US">{{ t('country.US') }}</option>
+        <option value="CA">{{ t('country.CA') }}</option>
+      </select>
+    </label>
+    <p v-else-if="!auth.isTeacher" class="muted small">{{ t('pricing.accountCountry', { country: t(`country.${country}`) }) }}</p>
+  </div>
 
   <div class="price-grid">
     <article :class="['card', 'price-card', { current: auth.plan === 'free' && auth.isAuthed && !auth.isTeacher }]">
@@ -73,5 +89,5 @@ async function buy(interval) {
       <RouterLink v-else-if="!auth.isAuthed" to="/teachers" class="btn ghost">{{ t('pricing.teacherCta') }}</RouterLink>
     </article>
   </div>
-  <p class="muted center small">{{ t('pricing.note') }}</p>
+  <p class="muted center small">{{ t('pricing.note', { currency: config.currency }) }}</p>
 </template>

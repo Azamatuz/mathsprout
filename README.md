@@ -118,8 +118,13 @@ Retries of missed problems don't count towards the daily limit.
 5. Custom domain: add it in Render, then optionally move DNS to Cloudflare (proxied).
 
 **Stripe setup:**
-1. Create a product "MathSprout Premium" with two recurring prices ($5.99/month,
-   $39/year). Put the price ids in `STRIPE_PRICE_MONTHLY` / `STRIPE_PRICE_YEARLY`.
+1. Create a product "MathSprout Premium" with four recurring prices:
+   USD $5.99/month and $39/year → `STRIPE_PRICE_MONTHLY` / `STRIPE_PRICE_YEARLY`;
+   CAD $7.99/month and $49/year → `STRIPE_PRICE_MONTHLY_CAD` / `STRIPE_PRICE_YEARLY_CAD`.
+   Accounts set to Canada check out in CAD, everyone else in USD (the CAD prices are
+   optional: without them Canada gets USD). If you change an amount in Stripe, update
+   the matching `PRICE_LABEL_*` text too. In the Customer Portal, list the prices of
+   both currencies so subscribers can switch monthly ⇄ yearly in their own currency.
 2. Add a webhook endpoint `https://your-domain/api/billing/webhook` for
    `checkout.session.completed`, `customer.subscription.created`, `.updated` and
    `.deleted`. Put its signing secret in `STRIPE_WEBHOOK_SECRET`.
@@ -150,7 +155,7 @@ requests get 403 `parent_locked`. Plan limits answer 403 with `code: "plan_limit
 | GET | `skills?grade=&country=` | catalog |
 | POST | `worksheets` | `{skill_id, child_id?, mode?, num_problems?, country?}` |
 | GET / POST | `worksheets/{id}`, `/start`, `/submit`, `/retry`, `/print?answer_key=1` | `{id}` is a UUID, or a signed token for visitors |
-| GET / POST | `billing/config`, `billing/checkout {interval}`, `billing/portal`, `billing/webhook` | Stripe |
+| GET / POST | `billing/config?country=`, `billing/checkout {interval}`, `billing/portal`, `billing/webhook` | Stripe |
 | GET | `health` | for Render |
 
 Public pages: `/free-math-worksheets/`, `/free-math-worksheets/grade-3/`,
@@ -163,6 +168,8 @@ Public pages: `/free-math-worksheets/`, `/free-math-worksheets/grade-3/`,
   `practice/worksheets.py` if a generator's output changes for the same seed.
 * **Answers stay on the server** until submission; answer keys only for print-mode
   sheets of the account that made them, on a plan with answer keys.
+* **Country** picks US or Canadian content (coin skills today) and the currency
+  (USD or CAD). Kids' content follows the account; visitors choose on the pricing page.
 * **The plan only changes through verified Stripe webhooks**, never through the browser.
 * **Adding a skill:** generator in `practice/generators/`, register it in
   `practice/skills.py`, add a range rule in `practice/tests/test_generators.py`. Its

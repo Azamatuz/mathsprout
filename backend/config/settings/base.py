@@ -126,9 +126,23 @@ FRONTEND_DIST = Path(os.environ.get("FRONTEND_DIST", BASE_DIR.parent / "frontend
 # Stripe (test keys in development). Billing is switched off when unset.
 STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
-STRIPE_PRICE_MONTHLY = os.environ.get("STRIPE_PRICE_MONTHLY", "")
-STRIPE_PRICE_YEARLY = os.environ.get("STRIPE_PRICE_YEARLY", "")
 STRIPE_AUTOMATIC_TAX = os.environ.get("STRIPE_AUTOMATIC_TAX", "") == "1"
-# Shown on the pricing page; the real amounts are set on the Stripe prices.
-PRICE_LABEL_MONTHLY = os.environ.get("PRICE_LABEL_MONTHLY", "$5.99 / month")
-PRICE_LABEL_YEARLY = os.environ.get("PRICE_LABEL_YEARLY", "$39 / year")
+# One set of Stripe prices per country. US (USD) is required for billing to be on.
+# Canada (CAD) is optional: without its price ids Canadians are offered USD.
+# The labels are what the pricing page shows; the real amounts live on the Stripe prices.
+PRICES = {
+    "US": {
+        "currency": "USD",
+        "month": os.environ.get("STRIPE_PRICE_MONTHLY", ""),
+        "year": os.environ.get("STRIPE_PRICE_YEARLY", ""),
+        "label_month": os.environ.get("PRICE_LABEL_MONTHLY", "$5.99 / month"),
+        "label_year": os.environ.get("PRICE_LABEL_YEARLY", "$39 / year"),
+    },
+    "CA": {
+        "currency": "CAD",
+        "month": os.environ.get("STRIPE_PRICE_MONTHLY_CAD", ""),
+        "year": os.environ.get("STRIPE_PRICE_YEARLY_CAD", ""),
+        "label_month": os.environ.get("PRICE_LABEL_MONTHLY_CAD", "$7.99 / month"),
+        "label_year": os.environ.get("PRICE_LABEL_YEARLY_CAD", "$49 / year"),
+    },
+}

@@ -1,20 +1,22 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
-// In development Vite serves the SPA on :5173 and proxies the API to Django on :8000.
-// In production Django (WhiteNoise) serves the built files from dist/.
+// In development Vite serves the SPA on :5173 and proxies the API to Django on :8000
+// (set API_PORT to use another port). In production Django (WhiteNoise) serves dist/.
+const api = `http://127.0.0.1:${process.env.API_PORT || 8000}`
+
 export default defineConfig({
   plugins: [vue()],
   server: {
     port: 5173,
     proxy: {
-      '/api': 'http://127.0.0.1:8000',
-      '/admin': 'http://127.0.0.1:8000',
-      '/static': 'http://127.0.0.1:8000',
+      '/api': api,
+      '/admin': api,
+      '/static': api,
       // public pages rendered by Django (search engines read these)
-      '/free-math-worksheets': 'http://127.0.0.1:8000',
-      '/sitemap.xml': 'http://127.0.0.1:8000',
-      '/robots.txt': 'http://127.0.0.1:8000',
+      '/free-math-worksheets': api,
+      '/sitemap.xml': api,
+      '/robots.txt': api,
     },
   },
   test: {

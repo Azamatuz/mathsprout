@@ -32,7 +32,42 @@ def fake_stripe(monkeypatch):
 
 def test_config(client):
     data = client.get("/api/billing/config").json()
-    assert data["enabled"] is True and set(data["prices"]) == {"month", "year"}
+    assert data["enabled"] is True and data["currency"] == "USD"
+    assert data["prices"] == {"month": "$5.99 / month", "year": "$39 / year"}
+
+
+def test_config_for_canadian_visitor_and_account(client, parent_client, parent):
+    data = client.get("/api/billing/config?country=ca").json()
+    assert data["currency"] == "CAD" and data["prices"]["month"] == "$7.99 / month"
+    assert client.get("/api/billing/config?country=XX").json()["currency"] == "USD"
+    # a logged-in account's country wins over the query string
+    parent.country = "CA"
+    parent.save()
+    assert parent_client.get("/api/billing/config?country=US").json()["currency"] == "CAD"
+
+
+def test_canadian_account_checks_out_in_cad(parent_client, parent, fake_stripe):
+    parent.country = "CA"
+    parent.save()
+    parent_client.post("/api/billing/checkout", {"interval": "month"}, format="json")
+    assert fake_stripe["checkout"][0]["price_id"] == "price_month_cad"
+
+
+def test_cad_falls_back_to_usd_without_cad_prices(parent_client, parent, fake_stripe, settings):
+    settings.PRICES = {**settings.PRICES, "CA": {**settings.PRICES["CA"], "month": "", "year": ""}}
+    parent.country = "CA"
+    parent.save()
+    assert parent_client.get("/api/billing/config").json()["currency"] == "USD"
+    parent_client.post("/api/billing/checkout", {"interval": "year"}, format="json")
+    assert fake_stripe["checkout"][0]["price_id"] == "price_year"
+
+
+def test_checkout_stripe_error_is_friendly(parent_client, monkeypatch, fake_stripe):
+    def boom(**kwargs):
+        raise RuntimeError("stripe says no")
+    monkeypatch.setattr("billing.stripe_api.create_checkout_session", boom)
+    r = parent_client.post("/api/billing/checkout", {"interval": "month"}, format="json")
+    assert r.status_code == 502 and "payment page" in r.json()["error"]
 
 
 def test_checkout(parent_client, parent, fake_stripe):

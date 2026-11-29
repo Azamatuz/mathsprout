@@ -17,7 +17,7 @@
   --right: #1f8a3b;
   --wrong: #c62828;
   --radius: 16px;
-  --font: 'Nunito Variable', 'Nunito', ui-rounded, 'SF Pro Rounded', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font: 'Nunito Variable';
   color-scheme: light;
 }
 

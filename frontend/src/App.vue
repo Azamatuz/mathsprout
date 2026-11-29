@@ -31,13 +31,6 @@ const prefs = usePrefs()
         <a href="/free-math-worksheets/" class="hide-small">{{ t('footer.worksheets') }}</a>
         <RouterLink to="/teachers" class="hide-small">{{ t('nav.teachers') }}</RouterLink>
         <RouterLink to="/pricing" class="hide-small">{{ t('nav.pricing') }}</RouterLink>
-        <label class="country-picker">
-          <span class="visually-hidden">{{ t('nav.country') }}</span>
-          <select :value="prefs.country" @change="prefs.setCountry($event.target.value)">
-            <option value="US">🇺🇸 US</option>
-            <option value="CA">🇨🇦 CA</option>
-          </select>
-        </label>
         <RouterLink to="/login">{{ t('nav.login') }}</RouterLink>
         <RouterLink to="/signup" class="btn primary small">{{ t('nav.signup') }}</RouterLink>
       </template>

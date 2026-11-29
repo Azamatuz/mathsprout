@@ -121,5 +121,5 @@ async function buy(interval) {
       <RouterLink v-else-if="!auth.isAuthed" to="/teachers" class="btn ghost">{{ t('pricing.teacherCta') }}</RouterLink>
     </article>
   </div>
-  <p v-if="config.currency" class="muted center small">{{ t('pricing.note', { currency: config.currency }) }}</p>
+  <p v-if="config.currency" class="muted center small" style="padding-top: 1rem;">{{ t('pricing.note', { currency: config.currency }) }}</p>
 </template>

@@ -116,7 +116,7 @@ const en = {
     teacherCta: 'Free teacher account',
     soon: 'Payments are not switched on yet.',
     current: 'Your plan',
-    note: 'Prices in {currency}. Cancel any time from your parent area.',
+    note: 'Cancel any time from your parent area.',
     currency: 'Currency',
     familyCurrency: 'Prices in {currency} for your family.',
     lockedCurrency: 'Your family subscribes in {currency}.',

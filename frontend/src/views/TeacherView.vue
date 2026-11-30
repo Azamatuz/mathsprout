@@ -66,7 +66,7 @@ async function logout() {
     </RouterLink>
   </div>
 
-  <section class="features">
+  <section class="features mt-2">
     <div class="card">
       <h3>🌱 {{ t('teacher.brandTitle') }}</h3>
       <p>{{ t('teacher.brand') }}</p>

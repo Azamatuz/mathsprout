@@ -66,7 +66,7 @@ async function buy() {
       <p class="price">{{ t('pricing.freePrice') }}</p>
       <ul><li v-for="item in tl('pricing.freeItems')" :key="item">{{ item }}</li></ul>
       <RouterLink v-if="!auth.isAuthed" to="/signup" class="btn ghost">{{ t('pricing.start') }}</RouterLink>
-      <span v-else-if="auth.plan === 'free'" class="tag">{{ t('pricing.current') }}</span>
+      <span v-else-if="auth.plan === 'free'" class="tag center">{{ t('pricing.current') }}</span>
     </article>
 
     <article :class="['card', 'price-card', 'featured', { current: auth.plan === 'premium' }]">
@@ -100,7 +100,7 @@ async function buy() {
 
       <ul><li v-for="item in tl('pricing.premiumItems')" :key="item">{{ item }}</li></ul>
 
-      <span v-if="auth.plan === 'premium'" class="tag">{{ t('pricing.current') }}</span>
+      <span v-if="auth.plan === 'premium'" class="tag center">{{ t('pricing.current') }}</span>
       <template v-else-if="!auth.isTeacher">
         <template v-if="config.enabled && texts">
           <button type="button" class="btn primary" :disabled="busy" @click="buy">
@@ -120,7 +120,7 @@ async function buy() {
       <h2>🍎 {{ t('pricing.teacher') }}</h2>
       <p class="price">{{ t('pricing.teacherPrice') }}</p>
       <ul><li v-for="item in tl('pricing.teacherItems')" :key="item">{{ item }}</li></ul>
-      <span v-if="auth.isTeacher" class="tag">{{ t('pricing.current') }}</span>
+      <span v-if="auth.isTeacher" class="tag center">{{ t('pricing.current') }}</span>
       <RouterLink v-else-if="!auth.isAuthed" to="/teachers" class="btn ghost">{{ t('pricing.teacherCta') }}</RouterLink>
     </article>
   </div>

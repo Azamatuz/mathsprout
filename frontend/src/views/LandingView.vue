@@ -55,7 +55,7 @@ watch(() => prefs.country, load)
 
   <section aria-labelledby="pricing-title">
     <h2 id="pricing-title">{{ t('landing.pricingTitle') }}</h2>
-    <div class="features">
+    <div class="features mb-2">
       <div class="card"><h3>{{ t('landing.free') }}</h3><p>{{ t('landing.freeText') }}</p></div>
       <div class="card"><h3>{{ t('landing.premium') }}</h3><p>{{ t('landing.premiumText') }}</p></div>
       <RouterLink to="/teachers" class="card link-card"><h3>🍎 {{ t('landing.teachersTitle') }}</h3><p>{{ t('landing.teachersText') }}</p></RouterLink>

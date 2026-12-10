@@ -1,9 +1,13 @@
 """Local development only: a demo parent with two kids and two weeks of history.
 
-    python manage.py seed_demo            # create (or reset) the demo account
-    Log in with DEMO_EMAIL / DEMO_PASSWORD below.
+    python manage.py seed_demo                    # create (or reset) the demo account
+    python manage.py seed_demo --password <pw>    # with a password of your choice
+
+Without --password a new random password is made each time and printed, so no
+password is ever stored in the repository.
 """
 import random
+import secrets
 from datetime import timedelta
 
 from django.conf import settings
@@ -17,7 +21,6 @@ from practice.skills import get_skill
 from practice.worksheets import build_problems
 
 DEMO_EMAIL = "demo@mathsprout.test"
-DEMO_PASSWORD = "sprout-demo-2026"
 DEMO_PIN = "1234"
 
 KIDS = [
@@ -29,12 +32,16 @@ KIDS = [
 class Command(BaseCommand):
     help = "Create a demo parent account with practice history (DEBUG only)."
 
+    def add_arguments(self, parser):
+        parser.add_argument("--password", default="", help="Password for the demo parent (default: random).")
+
     def handle(self, *args, **options):
         if not settings.DEBUG:
             raise CommandError("seed_demo is for local development only.")
         rng = random.Random(42)
         User.objects.filter(email=DEMO_EMAIL).delete()
-        parent = User.objects.create_user(DEMO_EMAIL, DEMO_PASSWORD, guardian_consent_at=timezone.now())
+        password = options["password"] or secrets.token_urlsafe(9)
+        parent = User.objects.create_user(DEMO_EMAIL, password, guardian_consent_at=timezone.now())
         parent.set_pin(DEMO_PIN)
         parent.save()
 
@@ -51,7 +58,7 @@ class Command(BaseCommand):
                     when = now - timedelta(days=days_ago, hours=rng.randint(0, 5))
                     self._sheet(parent, child, skill_id, when, skill_level[skill_id], rng)
         self.stdout.write(self.style.SUCCESS(
-            f"Demo account ready: {DEMO_EMAIL} / {DEMO_PASSWORD} (parent PIN {DEMO_PIN})"))
+            f"Demo account ready: {DEMO_EMAIL} / {password} (parent PIN {DEMO_PIN})"))
 
     def _sheet(self, parent, child, skill_id, when, level, rng):
         skill = get_skill(skill_id)

@@ -49,7 +49,13 @@ def test_sitemap_and_robots(web, settings):
 
 
 def test_health(web):
-    assert web.get("/api/health").json() == {"ok": True}
+    assert web.get("/api/health").json() == {"ok": True, "version": "dev"}
+
+
+def test_version_shows_the_deployed_commit(web, monkeypatch):
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "978f34d0123456789abcdef")
+    assert web.get("/api/version").json() == {"version": "978f34d01234"}
+    assert web.get("/api/health").json()["version"] == "978f34d01234"
 
 
 def test_spa_fallback(web, settings, tmp_path):

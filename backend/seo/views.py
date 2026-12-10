@@ -11,6 +11,7 @@ hard for search engines to read and these pages are the main way new
 families and teachers will find the site.
 """
 import html
+import os
 import re
 from functools import lru_cache
 
@@ -121,8 +122,20 @@ def robots(request):
     return HttpResponse("\n".join(lines) + "\n", content_type="text/plain")
 
 
+def _version() -> str:
+    """The git commit this server was built from. Render sets RENDER_GIT_COMMIT on
+    every deploy; GIT_COMMIT works elsewhere. "dev" when neither is set."""
+    commit = os.environ.get("RENDER_GIT_COMMIT") or os.environ.get("GIT_COMMIT") or ""
+    return commit[:12] or "dev"
+
+
 def health(request):
-    return JsonResponse({"ok": True})
+    return JsonResponse({"ok": True, "version": _version()})
+
+
+def version(request):
+    """Which commit is live: compare with `git log` to prove a deploy went out."""
+    return JsonResponse({"version": _version()})
 
 
 def spa_index(request, path=""):

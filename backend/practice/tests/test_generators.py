@@ -359,3 +359,19 @@ def test_catalog_shape():
         assert 5 <= len(skills_for(grade, "US")) - 1 <= 8, f"grade {grade} should have 5-8 skills + mixed"
     assert {s.id for s in skills_for("2", "CA")} >= {"g2.money.coins.ca"}
     assert "g2.money.coins.us" not in {s.id for s in skills_for("2", "CA")}
+
+
+def test_times_tables_are_mostly_2_to_10():
+    """About 1 problem in 12 uses 0 or 1 (it was about 1 in 3)."""
+    skill = get_skill("g3.mul.facts")
+    problems = [p for seed in range(400) for p in build_problems(skill, seed, SHEET)]
+    easy = sum(1 for p in problems if {0, 1} & set(_ab(p))) / len(problems)
+    assert 0.04 < easy < 0.14, easy
+
+
+def test_old_sheets_keep_their_problems():
+    """Sheets made before generator v2 are rebuilt exactly as they were."""
+    skill = get_skill("g3.mul.facts")
+    old = [p.prompt for p in build_problems(skill, 123456, SHEET, version=1)]
+    assert old[:3] == ["5 × 8 = ?", "2 × 5 = ?", "4 × 8 = ?"]
+    assert old != [p.prompt for p in build_problems(skill, 123456, SHEET)]

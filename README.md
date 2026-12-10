@@ -49,7 +49,8 @@ Open http://localhost:5173. Vite proxies the API, admin and the public worksheet
 to Django on port 8000.
 
 * `seed_demo` creates a demo parent (free plan) with two kids and two weeks of history.
-  Login and PIN are at the top of `backend/accounts/management/commands/seed_demo.py`.
+  It prints the login; the password is new each time (or pass `--password`), so no
+  password lives in the repository. The PIN is at the top of `seed_demo.py`.
 * Billing is switched off until Stripe keys are set (the app works fully without them).
 * Password-reset emails print in the Django terminal.
 

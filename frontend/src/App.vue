@@ -37,6 +37,9 @@ const prefs = usePrefs()
     </nav>
   </header>
   <main id="main" class="page">
+    <p v-if="!auth.loaded" class="page-loading" role="status">
+      <span class="spinner" aria-hidden="true"></span> {{ t('app.loading') }}
+    </p>
     <RouterView />
   </main>
   <footer class="site-footer no-print">

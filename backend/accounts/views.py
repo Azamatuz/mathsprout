@@ -45,7 +45,8 @@ def user_payload(request) -> dict:
     u = request.user
     if not u.is_authenticated:
         # the visitor's country (from the IP address), to preselect prices and worksheets
-        return {"authenticated": False, "country": "CA" if visitor_country(request) == "CA" else "US"}
+        # Canada first: only visitors detected in the US start on US worksheets.
+        return {"authenticated": False, "country": "US" if visitor_country(request) == "US" else "CA"}
     return {
         "authenticated": True,
         "email": u.email,
@@ -121,7 +122,7 @@ def signup(request):
     data = _data(request)
     email = str(data.get("email", "")).strip().lower()
     password = str(data.get("password", ""))
-    country = str(data.get("country", "US")).upper()
+    country = str(data.get("country", "CA")).upper()
     role = str(data.get("role", User.Role.PARENT))
     errors = {}
     if role not in User.Role.values:

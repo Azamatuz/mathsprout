@@ -3,9 +3,10 @@
 import { defineStore } from 'pinia'
 import { useAuth } from './auth.js'
 
-function guessCountry() {
-  const lang = (navigator.language || '').toUpperCase()
-  return lang.endsWith('-CA') ? 'CA' : 'US'
+export function guessCountry(language = globalThis.navigator?.language) {
+  // Canada first: only a US browser region starts on the United States.
+  const lang = (language || '').toUpperCase()
+  return lang.endsWith('-US') ? 'US' : 'CA'
 }
 
 function load(key, fallback) {

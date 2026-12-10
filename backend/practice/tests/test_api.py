@@ -95,6 +95,15 @@ def test_demo_retry(client):
     assert client.post(f"/api/worksheets/{data['id']}/retry", {"missed": [99]}, format="json").status_code == 400
 
 
+def test_demo_retry_keeps_the_old_generator_version(client):
+    """A demo sheet made before a generator change retries the problems it showed."""
+    token = demo.make_token(skill_id="g3.mul.facts", seed=123456, country="US", version=1)
+    old = client.get(f"/api/worksheets/{token}").json()["problems"]
+    retry = client.post(f"/api/worksheets/{token}/retry", {"missed": [0, 2]}, format="json").json()
+    assert [p["prompt"] for p in retry["problems"]] == [old[0]["prompt"], old[2]["prompt"]]
+    assert old[0]["prompt"] == "5 × 8 = ?"   # the version-1 sheet, not today's
+
+
 def test_demo_print_has_no_answer_key(client):
     data = create(client, mode="print").json()
     assert client.get(f"/api/worksheets/{data['id']}/print").json()["answer_key"] is None
@@ -153,6 +162,26 @@ def test_nulls_count_as_skipped(parent_client):
     data = create(parent_client).json()
     r = parent_client.post(f"/api/worksheets/{data['id']}/submit", {"answers": [None] * 12}, format="json").json()
     assert r["score"]["correct"] == 0 and all(row["skipped"] for row in r["results"])
+
+
+@pytest.mark.parametrize("paused,expected", [
+    (0, 300), (60, 240), (299, 1), (300, 0), (10_000, 0),   # never below 0
+    (-50, 300), ("60", 300), (True, 300), (None, 300),       # bad values count as no pause
+])
+def test_paused_time_is_not_counted(parent_client, child, paused, expected):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from practice.models import Worksheet
+    data = create(parent_client, child_id=child.id).json()
+    parent_client.post(f"/api/worksheets/{data['id']}/start")
+    Worksheet.objects.filter(pk=data["id"]).update(started_at=timezone.now() - timedelta(seconds=300))
+    r = parent_client.post(f"/api/worksheets/{data['id']}/submit",
+                           {"answers": answers_for(data["id"]), "paused_seconds": paused}, format="json")
+    assert r.status_code == 200, r.content
+    assert r.json()["duration_seconds"] in (expected, expected + 1)   # +1: the request itself takes time
+    assert Worksheet.objects.get(pk=data["id"]).duration_seconds == r.json()["duration_seconds"]
 
 
 def test_start_is_idempotent(parent_client):

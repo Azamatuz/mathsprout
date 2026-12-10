@@ -6,6 +6,7 @@ from seo import views as seo
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health", seo.health, name="health"),
+    path("api/version", seo.version, name="version"),
     path("api/", include("accounts.urls")),
     path("api/", include("practice.urls")),
     path("api/", include("stats.urls")),

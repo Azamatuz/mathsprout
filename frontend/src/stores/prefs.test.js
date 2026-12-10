@@ -8,6 +8,6 @@ describe('guessCountry (before the server answers)', () => {
     expect(guessCountry('fr-CA')).toBe('CA')
     expect(guessCountry('en-GB')).toBe('CA')
     expect(guessCountry('en')).toBe('CA')
-    expect(guessCountry(undefined)).toBe('CA')
+    expect(guessCountry('')).toBe('CA')   // no language reported
   })
 })

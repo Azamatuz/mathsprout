@@ -19,6 +19,8 @@ function cookie(name) {
   return match ? decodeURIComponent(match[2]) : null
 }
 
+const TIMEOUT_MS = 30_000   // a sleeping free-tier server can take ~40 s on the very first request
+
 async function request(method, url, body) {
   const headers = { Accept: 'application/json' }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
@@ -26,15 +28,20 @@ async function request(method, url, body) {
   if (csrf && method !== 'GET') headers['X-CSRFToken'] = csrf
 
   let response
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), url === '/auth/me' ? TIMEOUT_MS * 2 : TIMEOUT_MS)
   try {
     response = await fetch('/api' + url, {
       method,
       headers,
       credentials: 'same-origin',
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: controller.signal,
     })
   } catch {
     throw new ApiError('network', 0)
+  } finally {
+    clearTimeout(timer)
   }
   if (response.status === 204) return null
   const data = await response.json().catch(() => ({}))

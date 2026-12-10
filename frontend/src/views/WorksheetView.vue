@@ -23,16 +23,20 @@ const submitting = ref(false)
 const timer = ref(null)
 const now = ref(Date.now())
 let ticker = null
+let loadId = 0   // a newer load (another sheet) makes older ones stale
 
 const elapsed = computed(() => (timer.value ? practiceSeconds(timer.value, now.value) : 0))
 const paused = computed(() => !!timer.value && isPaused(timer.value))
 const blanks = computed(() => answers.value.filter((a) => !String(a).trim()).length)
 
 async function load() {
+  const mine = ++loadId
   error.value = ''
   try {
     const data = await api.worksheet(route.params.id)
+    if (mine !== loadId) return
     if (data.submitted) {
+      clearDraft(data.id)
       router.replace({ name: 'results', params: { id: data.id } })
       return
     }
@@ -42,12 +46,14 @@ async function load() {
     ws.value = data
     // The timer starts when the kid first sees the problems.
     const started = await api.start(data.id)
+    if (mine !== loadId) return
     timer.value = { ...newTimer(new Date(started.started_at).getTime()), ...(draft && { pausedMs: draft.pausedMs, pausedAt: draft.pausedAt }) }
     now.value = Date.now()
     ticker = setInterval(() => (now.value = Date.now()), 1000)
     await nextTick()
     if (!paused.value) focusAnswer(draft ? Math.max(0, answers.value.findIndex((a) => !String(a).trim())) : 0)
   } catch (e) {
+    if (mine !== loadId) return
     error.value = e.status === 404 ? t('errors.notFound') : e.status === 0 ? t('errors.network') : t('errors.generic')
   }
 }

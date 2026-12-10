@@ -95,6 +95,15 @@ def test_demo_retry(client):
     assert client.post(f"/api/worksheets/{data['id']}/retry", {"missed": [99]}, format="json").status_code == 400
 
 
+def test_demo_retry_keeps_the_old_generator_version(client):
+    """A demo sheet made before a generator change retries the problems it showed."""
+    token = demo.make_token(skill_id="g3.mul.facts", seed=123456, country="US", version=1)
+    old = client.get(f"/api/worksheets/{token}").json()["problems"]
+    retry = client.post(f"/api/worksheets/{token}/retry", {"missed": [0, 2]}, format="json").json()
+    assert [p["prompt"] for p in retry["problems"]] == [old[0]["prompt"], old[2]["prompt"]]
+    assert old[0]["prompt"] == "5 × 8 = ?"   # the version-1 sheet, not today's
+
+
 def test_demo_print_has_no_answer_key(client):
     data = create(client, mode="print").json()
     assert client.get(f"/api/worksheets/{data['id']}/print").json()["answer_key"] is None

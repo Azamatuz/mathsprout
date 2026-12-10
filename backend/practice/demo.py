@@ -19,10 +19,10 @@ SALT = "mathsprout.demo-worksheet"
 
 
 def make_token(*, skill_id, seed, country, mode=Worksheet.Mode.PRACTICE, num=12,
-               indices=None, created: datetime | None = None) -> str:
+               indices=None, created: datetime | None = None, version: int = GENERATOR_VERSION) -> str:
     created = created or datetime.now(tz=dt_timezone.utc)
     data = {"k": skill_id, "s": seed, "c": country, "m": mode, "n": num,
-            "i": indices, "t": int(created.timestamp()), "v": GENERATOR_VERSION}
+            "i": indices, "t": int(created.timestamp()), "v": version}
     return signing.dumps(data, salt=SALT, compress=True)
 
 

@@ -316,7 +316,8 @@ def worksheet_retry(request, pk):
                 or not all(isinstance(i, int) and 0 <= i < len(base) for i in missed)):
             return _bad("Send the missed problem numbers.")
         token = demo.make_token(skill_id=ws.skill_id, seed=ws.seed, country=ws.country,
-                                num=ws.num_problems, indices=[base[i] for i in sorted(set(missed))])
+                                num=ws.num_problems, indices=[base[i] for i in sorted(set(missed))],
+                                version=ws.generator_version)   # same problems as the sheet they missed
         retry = demo.load(token)
         return Response(_worksheet_payload(retry, retry.problems()), status=status.HTTP_201_CREATED)
 

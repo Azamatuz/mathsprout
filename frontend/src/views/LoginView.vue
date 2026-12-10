@@ -31,7 +31,7 @@ async function submit() {
 <template>
   <section class="card auth-card">
     <h1>{{ t('auth.loginTitle') }}</h1>
-    <p v-if="route.query.next && !error" class="notice" role="status">{{ t('auth.loginToContinue') }}</p>
+    <p v-if="route.query.next && !error" class="notice" role="status">{{ String(route.query.next).startsWith('/parent') ? t('auth.loginToSeeFamily') : t('auth.loginToContinue') }}</p>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <form class="form" @submit.prevent="submit">
       <label class="field">

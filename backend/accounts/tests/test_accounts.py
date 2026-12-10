@@ -24,6 +24,12 @@ def test_signup_logs_in_and_lowercases_email(client):
     assert client.get("/api/auth/me").json()["authenticated"] is True
 
 
+def test_signup_without_country_is_canada(client):
+    data = {k: v for k, v in SIGNUP.items() if k != "country"}
+    assert client.post("/api/auth/signup", data, format="json").status_code == 201
+    assert User.objects.get().country == "CA"
+
+
 @pytest.mark.parametrize("change,field", [
     ({"consent": False}, "consent"),
     ({"consent": "yes"}, "consent"),

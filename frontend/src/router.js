@@ -38,6 +38,8 @@ const routes = [
   },
   { path: '/teacher/letter', name: 'letter', component: () => import('./views/LetterView.vue') },
 
+  { path: '/progress', redirect: '/parent' },
+  { path: '/stats', redirect: '/parent' },
   { path: '/practice', name: 'practice-home', redirect: () => `/practice/${useAuth().activeChild?.grade || 'K'}` },
   { path: '/practice/:grade', name: 'skills', component: () => import('./views/SkillPickerView.vue') },
   { path: '/worksheet/:id', name: 'worksheet', component: () => import('./views/WorksheetView.vue') },

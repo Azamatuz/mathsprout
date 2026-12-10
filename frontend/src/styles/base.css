@@ -102,6 +102,10 @@ a { color: #1d4ed8; }
 .grade-tile.disabled { opacity: 0.55; border-style: dashed; }
 .grade-big { font-size: 2.2rem; font-weight: 900; line-height: 1; }
 .grade-small { font-size: 0.8rem; font-weight: 700; }
+.page-loading { display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 3rem 0; font-weight: 800; color: var(--ink-soft); }
+.spinner { width: 1.2rem; height: 1.2rem; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--sun); animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 .soon { position: absolute; top: 6px; right: 8px; font-size: 0.7rem; font-weight: 800; }
 .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem;}
 .feature-icon { font-size: 2rem; }

@@ -90,7 +90,7 @@ def test_visitor_currency_from_ip_country(client, ip_country, language, currency
     r = client.get("/api/billing/config", HTTP_CF_IPCOUNTRY=ip_country, HTTP_ACCEPT_LANGUAGE=language)
     assert r.json()["currency"] == currency
     assert client.get("/api/auth/me", HTTP_CF_IPCOUNTRY=ip_country, HTTP_ACCEPT_LANGUAGE=language
-                      ).json()["country"] == ("CA" if currency == "CAD" else "US")
+                      ).json()["country"] == ("US" if ip_country == "US" else "CA")   # Canada first
 
 
 def test_visitors_cant_pick_a_currency(client):

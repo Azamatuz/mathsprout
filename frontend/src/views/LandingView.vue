@@ -5,14 +5,14 @@ import { usePrefs } from '../stores/prefs.js'
 import { gradeName, t } from '../strings.js'
 
 const prefs = usePrefs()
-const grades = ref(['K', '1', '2', '3', '4', '5', '6', '7', '8'].map((grade) => ({ grade, available: false })))
+const grades = ref(['K', '1', '2', '3', '4', '5', '6', '7', '8'].map((grade) => ({ grade, available: true })))
 const COLORS = ['--sun', '--coral', '--sky', '--leaf', '--grape', '--teal', '--orange', '--pink', '--sky']
 
 async function load() {
   try {
     grades.value = (await api.allGrades(prefs.country)).grades
   } catch {
-    /* keep placeholders; the skill page shows the error */
+    /* keep the tiles as links; the skill page shows any error */
   }
 }
 onMounted(load)

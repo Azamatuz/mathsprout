@@ -2,7 +2,7 @@
 // second dictionary. Use t('key.path', { name: 'value' }) in components.
 
 const en = {
-  app: { name: 'MathSprout', tagline: 'Math practice that grows with your kid.' },
+  app: { name: 'MathSprout', tagline: 'Math practice that grows with your kid.', loading: 'Loading…' },
   nav: {
     home: 'Home',
     practice: 'Practice',
@@ -57,6 +57,7 @@ const en = {
     signupTitle: 'Create your free account',
     signupText: 'Kids don’t need an email or password — you add them as profiles.',
     loginTitle: 'Welcome back',
+    loginToContinue: 'Please log in to see that page. It shows your family’s own progress and settings.',
     email: 'Email',
     password: 'Password',
     passwordHint: 'At least 8 characters, not too common.',

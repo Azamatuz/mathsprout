@@ -63,7 +63,7 @@ class Worksheet(models.Model):
         return self.problem_indices is not None
 
     def problems(self):
-        base = build_problems(self.skill, self.seed, self.num_problems)
+        base = build_problems(self.skill, self.seed, self.num_problems, self.generator_version)
         if self.problem_indices is None:
             return base
         return [base[i] for i in self.problem_indices]

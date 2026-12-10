@@ -1,18 +1,20 @@
 """Turning (skill, seed) into the list of problems on a worksheet.
 
 Problems are never stored: they are regenerated from skill_id + seed, so the
-same sheet can be printed again. Bump GENERATOR_VERSION whenever any generator
-would produce different problems for the same seed.
+same sheet can be printed again. Whenever a generator would produce different
+problems for the same seed, bump generators/versioning.CURRENT and keep the old
+behaviour for older versions (see that module), so saved sheets don't change.
 """
 from __future__ import annotations
 
 import random
 import secrets
 
+from .generators import versioning
 from .problem import Problem
 from .skills import Skill
 
-GENERATOR_VERSION = 1
+GENERATOR_VERSION = versioning.CURRENT
 MAX_RETRIES = 50   # attempts per slot to find a problem not already on the sheet
 
 
@@ -21,7 +23,16 @@ def new_seed() -> int:
     return 100000 + secrets.randbelow(900000)
 
 
-def build_problems(skill: Skill, seed: int, count: int) -> list[Problem]:
+def build_problems(skill: Skill, seed: int, count: int, version: int = GENERATOR_VERSION) -> list[Problem]:
+    """The sheet for (skill, seed), built the way generator `version` built it."""
+    token = versioning.building(version or 1)
+    try:
+        return _build(skill, seed, count)
+    finally:
+        versioning.done(token)
+
+
+def _build(skill: Skill, seed: int, count: int) -> list[Problem]:
     rng = random.Random(f"{skill.id}:{seed}")
     problems: list[Problem] = []
     seen: set[str] = set()

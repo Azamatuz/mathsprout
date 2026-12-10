@@ -9,6 +9,8 @@ import { usePrefs } from '../stores/prefs.js'
 import { gradeName, t } from '../strings.js'
 import { saveDemoResults } from '../utils/demo.js'
 import { formatDuration } from '../utils/format.js'
+import { isPaused, newTimer, pause, pausedMs, practiceSeconds, resume } from '../utils/practiceTimer.js'
+import { clearDraft, loadDraft, saveDraft } from '../utils/sheetDraft.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -18,11 +20,12 @@ const ws = ref(null)
 const answers = ref([])
 const error = ref('')
 const submitting = ref(false)
-const startedAt = ref(null)
+const timer = ref(null)
 const now = ref(Date.now())
 let ticker = null
 
-const elapsed = computed(() => (startedAt.value ? (now.value - startedAt.value) / 1000 : 0))
+const elapsed = computed(() => (timer.value ? practiceSeconds(timer.value, now.value) : 0))
+const paused = computed(() => !!timer.value && isPaused(timer.value))
 const blanks = computed(() => answers.value.filter((a) => !String(a).trim()).length)
 
 async function load() {
@@ -33,17 +36,33 @@ async function load() {
       router.replace({ name: 'results', params: { id: data.id } })
       return
     }
+    // A reload keeps what was typed (and the pauses) from this tab.
+    const draft = loadDraft(data.id, data.problems.length)
+    answers.value = draft ? draft.answers : data.problems.map(() => '')
     ws.value = data
-    answers.value = data.problems.map(() => '')
     // The timer starts when the kid first sees the problems.
     const started = await api.start(data.id)
-    startedAt.value = new Date(started.started_at).getTime()
+    timer.value = { ...newTimer(new Date(started.started_at).getTime()), ...(draft && { pausedMs: draft.pausedMs, pausedAt: draft.pausedAt }) }
+    now.value = Date.now()
     ticker = setInterval(() => (now.value = Date.now()), 1000)
     await nextTick()
-    focusAnswer(0)
+    if (!paused.value) focusAnswer(draft ? Math.max(0, answers.value.findIndex((a) => !String(a).trim())) : 0)
   } catch (e) {
     error.value = e.status === 404 ? t('errors.notFound') : e.status === 0 ? t('errors.network') : t('errors.generic')
   }
+}
+
+function keepDraft() {
+  if (ws.value && timer.value) saveDraft(ws.value.id, { answers: answers.value, pausedMs: timer.value.pausedMs, pausedAt: timer.value.pausedAt })
+}
+watch(answers, keepDraft, { deep: true })
+
+function togglePause() {
+  const at = Date.now()
+  timer.value = paused.value ? resume(timer.value, at) : pause(timer.value, at)
+  now.value = at
+  keepDraft()
+  if (!paused.value) nextTick(() => focusAnswer(Math.max(0, answers.value.findIndex((a) => !String(a).trim()))))
 }
 
 function focusAnswer(index) {
@@ -56,12 +75,17 @@ async function submit() {
   if (blanks.value > 0 && !window.confirm(t('worksheet.unanswered', { n: blanks.value }))) return
   submitting.value = true
   try {
-    const results = await api.submit(ws.value.id, answers.value)
+    const pausedSeconds = Math.round(pausedMs(timer.value, Date.now()) / 1000)
+    const results = await api.submit(ws.value.id, answers.value, pausedSeconds)
+    clearDraft(ws.value.id)
     // Visitors' demo sheets aren't stored on the server, so keep the results in this tab.
     if (ws.value.demo) saveDemoResults(ws.value.id, { ...ws.value, ...results, submitted: true })
     router.push({ name: 'results', params: { id: ws.value.id } })
   } catch (e) {
-    if (e.status === 409) router.push({ name: 'results', params: { id: ws.value.id } })
+    if (e.status === 409) {
+      clearDraft(ws.value.id)
+      router.push({ name: 'results', params: { id: ws.value.id } })
+    }
     else error.value = e.status === 0 ? t('errors.network') : t('errors.generic')
     submitting.value = false
   }
@@ -74,6 +98,7 @@ function print() {
 watch(() => route.params.id, () => {
   clearInterval(ticker)
   ws.value = null
+  timer.value = null
   load()
 }, { immediate: true })
 onBeforeUnmount(() => clearInterval(ticker))
@@ -93,6 +118,9 @@ onBeforeUnmount(() => clearInterval(ticker))
         <span v-if="!prefs.hideTimer" class="timer" role="timer" :aria-label="t('worksheet.timer')">
           ⏱️ {{ formatDuration(elapsed) }}
         </span>
+        <button type="button" class="btn ghost small" :aria-pressed="paused" @click="togglePause">
+          {{ paused ? `▶ ${t('worksheet.resume')}` : `⏸ ${t('worksheet.pause')}` }}
+        </button>
         <button type="button" class="btn ghost small" @click="prefs.toggleTimer()">
           {{ prefs.hideTimer ? t('worksheet.showTimer') : t('worksheet.hideTimer') }}
         </button>
@@ -102,7 +130,13 @@ onBeforeUnmount(() => clearInterval(ticker))
 
     <SheetHeader :skill="ws.skill" :show-grade="prefs.showGradeOnPrint" />
 
-    <form class="sheet" @submit.prevent="submit">
+    <div v-if="paused" class="card paused-card no-print" role="status">
+      <p class="paused-title">⏸ {{ t('worksheet.pausedTitle') }}</p>
+      <p class="muted">{{ t('worksheet.pausedText') }}</p>
+      <button type="button" class="btn primary big" @click="togglePause">▶ {{ t('worksheet.resume') }}</button>
+    </div>
+
+    <form class="sheet" :class="{ 'is-paused': paused }" :inert="paused || undefined" @submit.prevent="submit">
       <div class="problem-grid">
         <ProblemCard
           v-for="(p, i) in ws.problems" :key="p.index"

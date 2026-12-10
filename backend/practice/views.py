@@ -232,6 +232,23 @@ def worksheet_start(request, pk):
     return Response({"started_at": ws.started_at})
 
 
+def _paused_seconds(request) -> int:
+    """Seconds the kid had the timer paused, as the browser reports it.
+
+    The browser can't be fully trusted, so this only ever makes the counted time
+    shorter, never longer, and _practice_seconds caps it at the real time."""
+    value = _data(request).get("paused_seconds", 0)
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return 0
+    return max(0, int(value))
+
+
+def _practice_seconds(start, end, paused: int) -> int:
+    """Time spent practising: start to submit, minus pauses (never below 0)."""
+    wall = max(0, int((end - start).total_seconds()))
+    return wall - min(paused, wall)
+
+
 def _given(request):
     given = _data(request).get("answers")
     if not isinstance(given, list):
@@ -243,7 +260,9 @@ def _given(request):
 
 @api_view(["POST"])
 def worksheet_submit(request, pk):
-    """POST /api/worksheets/{id}/submit {answers: ["85", "", ...]} -> checked results."""
+    """POST /api/worksheets/{id}/submit {answers: ["85", "", ...], paused_seconds: 30} -> checked results.
+
+    The time counted is practice time: start to submit minus the time paused."""
     given, error = _given(request)
     if error:
         return error
@@ -255,7 +274,7 @@ def worksheet_submit(request, pk):
             return _bad(f"Expected {len(problems)} answers.")
         checked = _check(ws, problems, given)
         ws.submitted_at = timezone.now()
-        duration = max(0, int((ws.submitted_at - ws.created_at).total_seconds()))
+        duration = _practice_seconds(ws.created_at, ws.submitted_at, _paused_seconds(request))
         return Response(_results_payload(ws, problems, checked, duration))
 
     with transaction.atomic():
@@ -273,7 +292,7 @@ def worksheet_submit(request, pk):
         ])
         now = timezone.now()
         ws.submitted_at = now
-        ws.duration_seconds = max(0, int((now - (ws.started_at or ws.created_at)).total_seconds()))
+        ws.duration_seconds = _practice_seconds(ws.started_at or ws.created_at, now, _paused_seconds(request))
         ws.score_correct = sum(r["correct"] for r in checked)
         ws.score_total = len(problems)
         ws.save(update_fields=["submitted_at", "duration_seconds", "score_correct", "score_total"])

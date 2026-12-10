@@ -155,6 +155,26 @@ def test_nulls_count_as_skipped(parent_client):
     assert r["score"]["correct"] == 0 and all(row["skipped"] for row in r["results"])
 
 
+@pytest.mark.parametrize("paused,expected", [
+    (0, 300), (60, 240), (299, 1), (300, 0), (10_000, 0),   # never below 0
+    (-50, 300), ("60", 300), (True, 300), (None, 300),       # bad values count as no pause
+])
+def test_paused_time_is_not_counted(parent_client, child, paused, expected):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from practice.models import Worksheet
+    data = create(parent_client, child_id=child.id).json()
+    parent_client.post(f"/api/worksheets/{data['id']}/start")
+    Worksheet.objects.filter(pk=data["id"]).update(started_at=timezone.now() - timedelta(seconds=300))
+    r = parent_client.post(f"/api/worksheets/{data['id']}/submit",
+                           {"answers": answers_for(data["id"]), "paused_seconds": paused}, format="json")
+    assert r.status_code == 200, r.content
+    assert r.json()["duration_seconds"] in (expected, expected + 1)   # +1: the request itself takes time
+    assert Worksheet.objects.get(pk=data["id"]).duration_seconds == r.json()["duration_seconds"]
+
+
 def test_start_is_idempotent(parent_client):
     data = create(parent_client).json()
     first = parent_client.post(f"/api/worksheets/{data['id']}/start").json()["started_at"]

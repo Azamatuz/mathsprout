@@ -53,7 +53,8 @@ export const api = {
   createWorksheet: (body) => request('POST', '/worksheets', body),
   worksheet: (id) => request('GET', `/worksheets/${id}`),
   start: (id) => request('POST', `/worksheets/${id}/start`, {}),
-  submit: (id, answers) => request('POST', `/worksheets/${id}/submit`, { answers }),
+  submit: (id, answers, pausedSeconds = 0) =>
+    request('POST', `/worksheets/${id}/submit`, { answers, paused_seconds: pausedSeconds }),
   // Saved sheets know what was missed; visitors' demo sheets send the indices.
   retry: (id, missed) => request('POST', `/worksheets/${id}/retry`, missed ? { missed } : {}),
   print: (id, answerKey) => request('GET', `/worksheets/${id}/print${answerKey ? '?answer_key=1' : ''}`),

@@ -24,7 +24,7 @@ from accounts.models import ChildProfile
 from accounts.permissions import parent_unlocked
 from accounts.plans import limits
 
-from . import demo
+from . import bundles, demo
 from .checking import evaluate
 from .models import Answer, Worksheet
 from .skills import COUNTRIES, GRADES, get_skill, skills_for
@@ -356,3 +356,44 @@ def worksheet_print(request, pk):
                         status.HTTP_403_FORBIDDEN, "plan_limit")
     payload["answer_key"] = [p.answer for p in problems] if wants_key else None
     return Response(payload)
+
+
+# --- printable bundles (parent area / teachers) ---------------------------------
+
+def _bundle_access(request):
+    """Bundles are for grown-ups: a logged-in account with the parent area unlocked."""
+    if not request.user.is_authenticated:
+        return _bad("Log in to see printables.", status.HTTP_401_UNAUTHORIZED)
+    if not parent_unlocked(request):
+        return _bad("Enter the parent PIN first.", status.HTTP_403_FORBIDDEN, "parent_locked")
+    return None
+
+
+@api_view(["GET"])
+def bundle_list(request):
+    """GET /api/bundles -> [{id, grades, sheets, free, unlocked}] (titles are UI strings)."""
+    denied = _bundle_access(request)
+    if denied:
+        return denied
+    return Response({"bundles": [
+        {"id": b.id, "grades": b.grades, "sheets": len(b.sheets), "free": b.free,
+         "unlocked": bundles.can_open(request.user, b)}
+        for b in bundles.BUNDLES
+    ]})
+
+
+@api_view(["GET"])
+def bundle_detail(request, bundle_id):
+    """GET /api/bundles/{id}?answer_key=1 -> every sheet; the answer key only when asked."""
+    denied = _bundle_access(request)
+    if denied:
+        return denied
+    bundle = bundles.get_bundle(bundle_id)
+    if bundle is None:
+        raise Http404
+    if not bundles.can_open(request.user, bundle):
+        return _bad("This bundle is part of Premium (and free for teachers).",
+                    status.HTTP_403_FORBIDDEN, "plan_limit")
+    wants_key = request.query_params.get("answer_key") in ("1", "true", "yes")
+    return Response({"id": bundle.id, "grades": bundle.grades, "free": bundle.free,
+                     "sheets": bundles.sheets(bundle, answer_key=wants_key)})

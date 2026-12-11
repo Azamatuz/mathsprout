@@ -316,6 +316,35 @@ const en = {
     tipCorrect: '{c}/{n} correct ({p}%)',
   },
   grade: { label: 'Grade', K: 'Kindergarten' },
+  bundles: {
+    title: 'My printables',
+    text: 'Ready-made packs of worksheets with a separate answer key. Print them as often as you like, or save them as PDF.',
+    teacherText: 'Ready-made packs with answer keys, free for teachers.',
+    grades: 'Grades {grades}',
+    sheets: '{n} worksheets',
+    free: 'Free',
+    premium: 'Premium',
+    locked: 'Part of Premium (free for teachers).',
+    printSheets: 'Worksheets',
+    printKey: 'Answer key',
+    sheetsOnly: '{n} worksheets. The answer key prints separately.',
+    keyOnly: 'Answer key only. Keep it for the grown-up!',
+    pdfHint: 'Tip: to keep a PDF, choose “Save as PDF” in the print dialog.',
+    items: {
+      'times-tables': {
+        title: 'Times Tables Pack',
+        text: 'Multiplication facts to 10 × 10 and matching division, with only a few easy 0× and 1× facts.',
+      },
+      'fractions-decimals-percents': {
+        title: 'Fractions, Decimals & Percents Pack',
+        text: 'Equivalent fractions to dividing fractions, decimal operations, and percents.',
+      },
+      'grade-7': {
+        title: 'Grade 7 Pack',
+        text: 'Integers, one- and two-step equations, percent change, and fractions and decimals with negatives.',
+      },
+    },
+  },
   trust: {
     title: 'Made by people, for kids',
     noAi: 'No AI. No chatbot. No AI tutor giving answers. Your child does the thinking.',

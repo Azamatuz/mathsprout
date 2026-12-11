@@ -15,3 +15,13 @@ describe('free-plan wording follows the server number', () => {
     expect(t('trust.noAds')).toMatch(/^No ads\. No tracking\./)
   })
 })
+
+describe('bundle texts', () => {
+  it('has a title and text for every bundle the server lists', () => {
+    // keep in step with backend/practice/bundles.py BUNDLES
+    for (const id of ['times-tables', 'fractions-decimals-percents', 'grade-7']) {
+      expect(t(`bundles.items.${id}.title`)).not.toContain('bundles.items')
+      expect(t(`bundles.items.${id}.text`)).not.toContain('bundles.items')
+    }
+  })
+})

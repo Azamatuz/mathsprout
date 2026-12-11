@@ -47,7 +47,7 @@ function print() {
           :to="{ name: 'bundle-print', params: { id: data.id }, query: wantKey ? {} : { key: '1' } }"
           class="btn ghost"
         >{{ wantKey ? t('bundles.printSheets') : t('bundles.printKey') }}</RouterLink>
-        <button type="button" class="btn primary" @click="print">🖨️ {{ t('printBuilder.print') }}</button>
+        <button type="button" class="btn primary" @click="print">🖨️ {{ t('bundles.printAll') }}</button>
       </div>
     </div>
 

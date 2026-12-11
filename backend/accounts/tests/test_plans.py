@@ -90,7 +90,7 @@ def test_free_daily_limit_one_sheet(parent_client, child):
     assert make(parent_client, child_id=child.id).status_code == 201
     r = make(parent_client, child_id=child.id)
     assert r.status_code == 403 and r.json()["code"] == "daily_limit"
-    assert "tomorrow" in r.json()["error"]
+    assert "24 hours" in r.json()["error"]      # no upsell in the API text
     # no way around it: printables and sheets without a child count too
     assert make(parent_client, mode="print").status_code == 403
     assert make(parent_client).status_code == 403
@@ -195,3 +195,18 @@ def test_delete_needs_parent_unlocked(parent_client):
 
 def test_anonymous_delete(client):
     assert APIClient().delete("/api/auth/me", {"password": "x"}, format="json").status_code == 403
+
+
+def test_free_limit_zero_means_no_limit(parent_client, settings):
+    settings.PLAN_LIMITS = {**settings.PLAN_LIMITS, "free": {**settings.PLAN_LIMITS["free"], "daily_worksheets": None}}
+    for _ in range(3):
+        assert make(parent_client).status_code == 201
+
+
+def test_visitor_cap_never_caps_the_hosts_own_proxy(settings):
+    """If NUM_PROXIES is wrong, every visitor shows up as the proxy's private address:
+    capping that would cap the whole site, so private addresses aren't capped."""
+    settings.VISITOR_SAMPLES_PER_DAY = 1
+    proxy = APIClient(REMOTE_ADDR="10.0.0.5")
+    for _ in range(3):
+        assert make(proxy).status_code == 201

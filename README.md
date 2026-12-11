@@ -81,11 +81,15 @@ Limits live in `settings.PLAN_LIMITS` and the API enforces them only from there
 
 The two daily numbers are environment variables, so they change on Render without code:
 `FREE_WORKSHEETS_PER_DAY` (default 1, per free account, practice and printables alike)
-and `VISITOR_SAMPLES_PER_DAY` (default 1 per IP address; 0 = no cap). Both are rolling
+and `VISITOR_SAMPLES_PER_DAY` (default 3 per IP address, since schools and mobile networks
+share addresses). For both, 0 means no limit. Both are rolling
 24 hours. Retries of missed problems never count, and the limit is checked before a sheet
 starts, so a kid is never stopped mid-sheet. The notice is written for the grown-up
-("Come back tomorrow, or a grown-up can unlock unlimited sheets"): no countdowns, coins
-or pressure on the child.
+("A new free sheet is ready 24 hours after the last one"); the Premium line and link show
+only in the unlocked parent area, never while a child is practising. No countdowns, coins
+or pressure on the child. Private addresses (the host's own proxy, if `NUM_PROXIES` is set
+wrong) are never capped, so a setting mistake can't cap every visitor at once. The free
+sample bundle includes its answer key on purpose: it's the sample of what Premium gives.
 
 **Printable bundles** (`backend/practice/bundles.py`) are ready-made packs with a separate
 answer key, in the parent area's "My printables" (behind the parent PIN) and for teachers.

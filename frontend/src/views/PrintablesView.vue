@@ -35,7 +35,7 @@ onMounted(async () => {
   <div class="features">
     <article v-for="b in list" :key="b.id" class="card bundle-card">
       <p class="bundle-meta">
-        <span>{{ t('bundles.grades', { grades: b.grades }) }} · {{ t('bundles.sheets', { n: b.sheets }) }}</span>
+        <span>{{ t(b.grades.includes('-') ? 'bundles.grades' : 'bundles.grade', { grades: b.grades }) }} · {{ t('bundles.sheets', { n: b.sheets }) }}</span>
         <span v-if="b.free" class="tag">{{ t('bundles.free') }}</span>
         <span v-else class="tag">{{ t('bundles.premium') }}</span>
       </p>

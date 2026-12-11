@@ -97,10 +97,11 @@ WORKSHEET_PRINT_PROBLEM_CHOICES = (12, 20, 30)
 # address) but no child profiles: we never store anything about their students.
 # Free plan: worksheets per family per rolling 24 hours (practice + printables; retries
 # of missed problems are free). Change it on Render without touching code:
-#   FREE_WORKSHEETS_PER_DAY=2
-FREE_WORKSHEETS_PER_DAY = int(os.environ.get("FREE_WORKSHEETS_PER_DAY", "1"))
-# Visitors (not signed up): sample sheets per IP address per rolling 24 hours. 0 = no cap.
-VISITOR_SAMPLES_PER_DAY = int(os.environ.get("VISITOR_SAMPLES_PER_DAY", "1"))
+#   FREE_WORKSHEETS_PER_DAY=2        (0 = no limit)
+FREE_WORKSHEETS_PER_DAY = int(os.environ.get("FREE_WORKSHEETS_PER_DAY", "1")) or None
+# Visitors (not signed up): sample sheets per IP address per rolling 24 hours (0 = no
+# limit). A few, not 1: schools and mobile networks put many people behind one address.
+VISITOR_SAMPLES_PER_DAY = int(os.environ.get("VISITOR_SAMPLES_PER_DAY", "3"))
 
 PLAN_LIMITS = {
     "free": {"children": 1, "daily_worksheets": FREE_WORKSHEETS_PER_DAY, "stats_days": 7,

@@ -82,6 +82,5 @@ watch(() => prefs.country, load)
     <p class="cta-row">
       <RouterLink to="/signup" class="btn primary big">{{ t('landing.cta') }}</RouterLink>
     </p>
-   <p class="muted center" style="padding-top: 1rem;">{{ t('landing.privacy') }}</p>
   </section>
 </template>

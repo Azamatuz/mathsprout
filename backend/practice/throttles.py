@@ -3,6 +3,8 @@
 They protect the free service from bots and scripts; real kids and teachers
 never come close to them.
 """
+import ipaddress
+
 from django.conf import settings
 from rest_framework.throttling import AnonRateThrottle, SimpleRateThrottle, UserRateThrottle
 
@@ -30,7 +32,20 @@ class VisitorDailySamples(SimpleRateThrottle):
         return super().allow_request(request, view)
 
     def get_cache_key(self, request, view):
-        return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
+        ident = self.get_ident(request)
+        if _is_internal(ident):
+            # The address is the host's own proxy, not the visitor (NUM_PROXIES set wrong):
+            # capping it would cap every visitor at once, so don't cap at all.
+            return None
+        return self.cache_format % {"scope": self.scope, "ident": ident}
+
+
+def _is_internal(ident: str) -> bool:
+    try:
+        ip = ipaddress.ip_address(ident.split(",")[0].strip())
+    except ValueError:
+        return False
+    return ip.is_private and not ip.is_loopback
 
 
 class WorksheetThrottle(UserRateThrottle):

@@ -205,8 +205,8 @@ def worksheet_create(request):
         since = timezone.now() - timedelta(hours=24)
         done = Worksheet.objects.filter(owner=user, retry_of__isnull=True, created_at__gte=since).count()
         if done >= daily:
-            return _bad("You finished today's free sheet. Come back tomorrow, or unlock unlimited "
-                        "for your family.", status.HTTP_403_FORBIDDEN, "daily_limit")
+            return _bad("You finished today's free sheet. A new one is ready 24 hours after the last.",
+                        status.HTTP_403_FORBIDDEN, "daily_limit")
 
     ws = Worksheet.objects.create(owner=user, child=child, skill_id=skill.id, seed=new_seed(),
                                   num_problems=num, mode=mode, country=country)

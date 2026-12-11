@@ -1,8 +1,10 @@
 <script setup>
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { api } from '../api.js'
 import { usePrefs } from '../stores/prefs.js'
-import { gradeName, t } from '../strings.js'
+import { gradeName, sheetsPerDay, t } from '../strings.js'
+import TrustPoints from '../components/TrustPoints.vue'
+import { priceTexts } from '../utils/pricing.js'
 
 const prefs = usePrefs()
 const grades = ref(['K', '1', '2', '3', '4', '5', '6', '7', '8'].map((grade) => ({ grade, available: true })))
@@ -16,6 +18,18 @@ async function load() {
   }
 }
 onMounted(load)
+
+// Premium's price and the free plan's daily sheets come from the server (one source of truth).
+const config = ref({})
+const texts = computed(() => priceTexts(config.value))
+async function loadConfig() {
+  try {
+    config.value = await api.billingConfig()
+  } catch {
+    /* the tiers still show without numbers */
+  }
+}
+onMounted(loadConfig)
 watch(() => prefs.country, load)
 </script>
 
@@ -24,6 +38,8 @@ watch(() => prefs.country, load)
     <h1>{{ t('landing.heroTitle') }}</h1>
     <p class="lead">{{ t('landing.heroText') }}</p>
   </section>
+
+  <TrustPoints />
 
   <section class="card try" aria-labelledby="try-title">
     <h2 id="try-title">{{ t('landing.tryTitle') }}</h2>
@@ -56,8 +72,10 @@ watch(() => prefs.country, load)
   <section aria-labelledby="pricing-title">
     <h2 id="pricing-title">{{ t('landing.pricingTitle') }}</h2>
     <div class="features mb-2">
-      <div class="card"><h3>{{ t('landing.free') }}</h3><p>{{ t('landing.freeText') }}</p></div>
-      <div class="card"><h3>{{ t('landing.premium') }}</h3><p>{{ t('landing.premiumText') }}</p></div>
+      <div class="card"><h3>{{ t('landing.free') }}</h3><p>{{ t('landing.freeText', { daily: sheetsPerDay(config.free_daily ?? 1) }) }}</p></div>
+      <div class="card"><h3>{{ t('landing.premium') }}</h3>
+        <p v-if="texts" class="tier-price">{{ t('landing.premiumPrice', { year: texts.year, month: texts.month }) }}</p>
+        <p>{{ t('landing.premiumText') }}</p></div>
       <RouterLink to="/teachers" class="card link-card"><h3>🍎 {{ t('landing.teachersTitle') }}</h3><p>{{ t('landing.teachersText') }}</p></RouterLink>
     </div>
     <p class="center"><a href="/free-math-worksheets/">{{ t('landing.library') }} →</a></p>

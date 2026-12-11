@@ -61,6 +61,14 @@
 .link-card:hover { transform: translateY(-2px); }
 .notice-card { margin-top: 1.5rem; }
 .field-warning { color: #8a5a00; font-weight: 700; }
+.trust { margin: 1rem 0 1.5rem; border-left: 6px solid var(--leaf); }
+.trust-title { margin: 0 0 0.5rem; font-size: 1.2rem; }
+.trust-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; font-weight: 700; }
+.trust-list li { display: flex; gap: 0.5rem; align-items: baseline; }
+.trust.compact { padding: 0.75rem 1rem; font-size: 0.95rem; }
+.tier-price { font-size: 1.15rem; font-weight: 900; margin: 0 0 0.25rem; }
+.done-today p { margin: 0 0 0.5rem; }
+.done-today .limit-more { font-size: 1rem; font-weight: 600; }
 .done-today { font-size: 1.2rem; font-weight: 800; background: color-mix(in srgb, var(--sun) 22%, #fff); margin: 1rem 0; }
 .danger-zone { margin-top: 1rem; border: 2px solid #f3c4c4; }
 .segmented label.disabled { opacity: 0.45; cursor: not-allowed; }

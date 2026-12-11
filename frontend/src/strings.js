@@ -44,9 +44,10 @@ const en = {
     f3Text: 'A friendly timer for speed practice.',
     pricingTitle: 'Simple pricing',
     free: 'Free',
-    freeText: '1 child, 5 worksheets a day, 7 days of stats.',
+    freeText: '1 child, {daily}, 7 days of stats.',
     premium: 'Premium',
     premiumText: 'Up to 5 kids, unlimited worksheets, answer keys, full history.',
+    premiumPrice: '{year} or {month}',
     teachersTitle: 'Teachers',
     teachersText: 'Free printables with answer keys, no student data.',
     library: 'Browse the free worksheet library',
@@ -93,7 +94,7 @@ const en = {
     text: 'Start free. Upgrade when your family wants more.',
     free: 'Free',
     freePrice: '$0',
-    freeItems: ['1 child profile', '5 worksheets a day', 'Last 7 days of stats', 'Printable worksheets (12 problems)'],
+    freeItems: ['1 child profile', '{daily}', 'Last 7 days of stats', 'Printable worksheets (12 problems)'],
     premium: 'Premium',
     family: 'One subscription for the whole family: up to {n} children.',
     premiumItems: [
@@ -211,7 +212,7 @@ const en = {
     active: 'Premium is active. Thank you!',
     off: 'Payments are not switched on yet.',
     limitKids: 'The free plan has {n} child profile. Upgrade for up to 5.',
-    dailyNote: 'Free plan: {n} worksheets per child per day.',
+    dailyNote: 'Free plan: {daily} (practice and printables).',
     currency: 'Prices in {currency}.',
   },
   deleteAccount: {
@@ -315,6 +316,22 @@ const en = {
     tipCorrect: '{c}/{n} correct ({p}%)',
   },
   grade: { label: 'Grade', K: 'Kindergarten' },
+  trust: {
+    title: 'Made by people, for kids',
+    noAi: 'No AI. No chatbot. No AI tutor giving answers. Your child does the thinking.',
+    noAds: 'No ads. No tracking. Kids only ever use a nickname.',
+    human: 'Every worksheet is designed by people, for kindergarten to grade 8.',
+  },
+  limits: {
+    perDayOne: '1 worksheet a day',
+    perDayMany: '{n} worksheets a day',
+    dailyDone: 'You finished today’s free sheet. Great work!',
+    dailyMore: 'Come back tomorrow, or a grown-up can unlock unlimited sheets for the family.',
+    seePlans: 'For grown-ups: see plans',
+    sampleDone: 'That’s today’s free sample. Nice work!',
+    sampleMore: 'Sign up free to practise every day. Kids only ever use a nickname.',
+    signUp: 'Sign up free',
+  },
   skills: {
     title: 'Pick a skill',
     hello: 'Hi {name}! Pick a skill',
@@ -349,7 +366,6 @@ const en = {
     greater: 'greater than',
     equal: 'equal to',
     retrySheet: 'Retry: the ones you missed',
-    dailyDone: 'That’s 5 worksheets today. Great work! Come back tomorrow for more.',
     hintRemainder: 'like 12 R 3',
     hintFraction: 'like 3/4',
     hintMixed: 'like 1 1/2 or 3/2',
@@ -425,6 +441,11 @@ export function t(key, vars = {}) {
   const value = key.split('.').reduce((obj, part) => (obj == null ? obj : obj[part]), dictionaries[current])
   if (typeof value !== 'string') return key
   return value.replace(/\{(\w+)\}/g, (_, name) => (name in vars ? String(vars[name]) : `{${name}}`))
+}
+
+/** "1 worksheet a day" / "5 worksheets a day" (the free plan's daily sheets). */
+export function sheetsPerDay(n) {
+  return n === 1 ? t('limits.perDayOne') : t('limits.perDayMany', { n })
 }
 
 export function gradeName(grade) {

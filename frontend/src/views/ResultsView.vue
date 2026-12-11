@@ -8,12 +8,14 @@ import { usePrefs } from '../stores/prefs.js'
 import { errorText, t } from '../strings.js'
 import { isDemoId, loadDemoResults, missedIndices } from '../utils/demo.js'
 import { formatDuration, starsFor } from '../utils/format.js'
+import LimitNotice from '../components/LimitNotice.vue'
 
 const route = useRoute()
 const router = useRouter()
 const prefs = usePrefs()
 
 const data = ref(null)
+const limitCode = ref('') // today's free sheet / sample used up
 const error = ref('')
 const busy = ref(false)
 
@@ -43,11 +45,13 @@ watch(() => route.params.id, load, { immediate: true })
 
 async function go(request) {
   busy.value = true
+  limitCode.value = ''
   try {
     const ws = await request()
     router.push({ name: 'worksheet', params: { id: ws.id } })
   } catch (e) {
-    error.value = errorText(e)
+    if (['daily_limit', 'sample_limit'].includes(e.code)) limitCode.value = e.code
+    else error.value = errorText(e)
     busy.value = false
   }
 }
@@ -66,6 +70,7 @@ function retryMissed() {
 
 <template>
   <p v-if="error" class="error" role="alert">{{ error }}</p>
+  <LimitNotice v-if="limitCode" :code="limitCode" />
 
   <template v-if="data">
     <section class="card results-summary">

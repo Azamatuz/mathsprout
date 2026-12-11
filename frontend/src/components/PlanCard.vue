@@ -5,7 +5,7 @@
 import { computed, ref, watch } from 'vue'
 import { api } from '../api.js'
 import { useAuth } from '../stores/auth.js'
-import { errorText, t } from '../strings.js'
+import { errorText, sheetsPerDay, t } from '../strings.js'
 import { longDate, money, priceTexts } from '../utils/pricing.js'
 
 const auth = useAuth()
@@ -148,7 +148,7 @@ async function setCancel(cancel) {
         {{ t('plan.currency', { currency: config.currency }) }} {{ t('pricing.cancelAnytime') }} {{ t('pricing.taxes') }}
       </p>
       <p v-else-if="!auth.user.billing_enabled" class="muted small">{{ t('plan.off') }}</p>
-      <p class="muted small">{{ t('plan.dailyNote', { n: auth.limits.daily_worksheets }) }}</p>
+      <p class="muted small">{{ t('plan.dailyNote', { daily: sheetsPerDay(auth.limits.daily_worksheets) }) }}</p>
     </template>
 
     <template v-if="billing?.invoices?.length">

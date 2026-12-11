@@ -5,6 +5,7 @@ import { api } from '../api.js'
 import { useAuth } from '../stores/auth.js'
 import { usePrefs } from '../stores/prefs.js'
 import { errorText, gradeName, t } from '../strings.js'
+import LimitNotice from '../components/LimitNotice.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -21,6 +22,7 @@ const withKey = ref(auth.limits.answer_keys && auth.unlocked)
 const countAllowed = (n) => auth.limits.print_counts.includes(n)
 const busy = ref(false)
 const error = ref('')
+const limitCode = ref('') // today's free sheet / sample used up
 
 const available = computed(() => grades.value.filter((g) => g.available))
 const skills = computed(() => {
@@ -51,7 +53,8 @@ async function make() {
     })
     router.push({ name: 'print', params: { id: ws.id }, query: withKey.value && keyAllowed.value ? { key: '1' } : {} })
   } catch (e) {
-    error.value = e.status === 403 ? e.message : errorText(e)
+    if (['daily_limit', 'sample_limit'].includes(e.code)) limitCode.value = e.code
+    else error.value = e.status === 403 ? e.message : errorText(e)
     busy.value = false
   }
 }
@@ -61,6 +64,7 @@ async function make() {
   <h1>{{ t('printBuilder.title') }}</h1>
   <p class="muted">{{ t('printBuilder.text') }}</p>
   <p v-if="error" class="error" role="alert">{{ error }}</p>
+  <LimitNotice v-if="limitCode" :code="limitCode" />
 
   <form class="card form" @submit.prevent="make">
     <label class="field">

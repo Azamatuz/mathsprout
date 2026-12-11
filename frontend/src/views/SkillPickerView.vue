@@ -6,6 +6,7 @@ import { useAuth } from '../stores/auth.js'
 import { usePrefs } from '../stores/prefs.js'
 import { errorText, gradeName, t } from '../strings.js'
 import { strandStyle } from '../utils/strands.js'
+import LimitNotice from '../components/LimitNotice.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -20,7 +21,7 @@ const stars = ref({}) // skill id -> best stars for the active child
 const loading = ref(true)
 const creating = ref(null)
 const error = ref('')
-const doneForToday = ref('') // free plan's daily limit, said kindly to the kid
+const limitCode = ref('') // today's free sheet / sample used up
 
 async function load() {
   loading.value = true
@@ -58,7 +59,7 @@ async function start(skill) {
     const ws = await api.createWorksheet(body)
     router.push({ name: 'worksheet', params: { id: ws.id } })
   } catch (e) {
-    if (e.code === 'daily_limit') doneForToday.value = e.message
+    if (['daily_limit', 'sample_limit'].includes(e.code)) limitCode.value = e.code
     else error.value = errorText(e)
     creating.value = null
   }
@@ -78,9 +79,7 @@ async function start(skill) {
   </nav>
 
   <p v-if="error" class="error" role="alert">{{ error }}</p>
-  <div v-if="doneForToday" class="card done-today" role="status">
-    <span aria-hidden="true">🌟</span> {{ doneForToday }}
-  </div>
+  <LimitNotice v-if="limitCode" :code="limitCode" />
   <p v-if="loading" class="muted">…</p>
   <p v-else-if="!strands.length && !error" class="card empty">{{ t('skills.none') }}</p>
 

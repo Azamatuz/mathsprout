@@ -85,6 +85,8 @@ export const api = {
   // visitors may pass USD/CAD (the toggle); otherwise the server picks: the family's
   // currency when logged in, else the browser's language region (en-CA -> CAD)
   billingConfig: () => request('GET', '/billing/config'),
+  bundles: () => request('GET', '/bundles'),
+  bundle: (id, answerKey) => request('GET', `/bundles/${encodeURIComponent(id)}${answerKey ? '?answer_key=1' : ''}`),
   billingSummary: () => request('GET', '/billing/summary'),
   cancelSubscription: () => request('POST', '/billing/cancel'),
   resumeSubscription: () => request('POST', '/billing/resume'),

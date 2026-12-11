@@ -70,15 +70,33 @@ cd frontend; npm test
 |---|---|---|---|---|
 | Price | – | free | US$3.99/mo or US$31.99/yr · CA$4.99/mo or CA$39.99/yr | free |
 | Child profiles | – | 1 | 5 | none, by design |
-| Practice worksheets | samples (not stored) | 5 per child per day | unlimited | samples |
+| Worksheets (practice + printables) | 1 sample a day (not stored) | 1 a day | unlimited | unlimited printables |
 | Stats history | – | 7 days | full | – |
 | Printables | 12 problems | 12 problems | 12/20/30 | 12/20/30 |
 | Answer keys | – | – | ✓ | ✓ |
+| Printable bundles ("My printables") | – | the free sample bundle | all | all |
 
 Limits live in `settings.PLAN_LIMITS` and the API enforces them only from there
-(through `accounts/plans.py`). Premium is **one subscription per family**, not per child. Kids never see upgrade
-prompts: when the daily limit is reached they get "Great work! Come back tomorrow".
-Retries of missed problems don't count towards the daily limit.
+(through `accounts/plans.py`). Premium is **one subscription per family**, not per child.
+
+The two daily numbers are environment variables, so they change on Render without code:
+`FREE_WORKSHEETS_PER_DAY` (default 1, per free account, practice and printables alike)
+and `VISITOR_SAMPLES_PER_DAY` (default 3 per IP address, since schools and mobile networks
+share addresses). For both, 0 means no limit. Both are rolling
+24 hours. Retries of missed problems never count, and the limit is checked before a sheet
+starts, so a kid is never stopped mid-sheet. The notice is written for the grown-up
+("A new free sheet is ready 24 hours after the last one"); the Premium line and link show
+only in the unlocked parent area, never while a child is practising. No countdowns, coins
+or pressure on the child. Private addresses (the host's own proxy, if `NUM_PROXIES` is set
+wrong) are never capped, so a setting mistake can't cap every visitor at once. The free
+sample bundle includes its answer key on purpose: it's the sample of what Premium gives.
+
+**Printable bundles** (`backend/practice/bundles.py`) are ready-made packs with a separate
+answer key, in the parent area's "My printables" (behind the parent PIN) and for teachers.
+They are rebuilt from fixed seeds, so they print the same forever and there are no files
+or public URLs. Parents keep a PDF with the browser's "Save as PDF". The parent page is the
+library; a receipt email with a link back to it can come later, once there is a sending
+domain.
 
 ## Privacy by design
 
@@ -185,8 +203,8 @@ keys · Render billing alerts · submit `/sitemap.xml` in Google Search Console.
 ## API
 
 All under `/api/`. "Parent" means logged in with the parent area unlocked; locked
-requests get 403 `parent_locked`. Plan limits answer 403 with `code: "plan_limit"` or
-`"daily_limit"`.
+requests get 403 `parent_locked`. Plan limits answer 403 with `code: "plan_limit"`,
+`"daily_limit"` or (visitors) `"sample_limit"`.
 
 | Method | URL | Notes |
 |---|---|---|
@@ -200,7 +218,8 @@ requests get 403 `parent_locked`. Plan limits answer 403 with `code: "plan_limit
 | POST | `worksheets` | `{skill_id, child_id?, mode?, num_problems?, country?}` |
 | GET / POST | `worksheets/{id}`, `/start`, `/submit`, `/retry`, `/print?answer_key=1` | `{id}` is a UUID, or a signed token for visitors |
 | GET / POST | `billing/config`, `billing/checkout {interval}`, `billing/summary`, `billing/cancel`, `billing/resume`, `billing/portal`, `billing/webhook` | Stripe |
-| GET | `health` | for Render |
+| GET | `bundles`, `bundles/{id}?answer_key=1` | parents (unlocked) and teachers |
+| GET | `health`, `version` | for Render; `version` is the deployed git commit |
 
 Public pages: `/free-math-worksheets/`, `/free-math-worksheets/grade-3/`,
 `/free-math-worksheets/grade-3/<skill>/`, `/sitemap.xml`, `/robots.txt`.

@@ -36,6 +36,19 @@ const routes = [
     component: () => import('./views/TeacherView.vue'),
     meta: { auth: true, role: 'teacher' },
   },
+  // Bundles: parents (behind the PIN) and teachers. Never for a child's session.
+  {
+    path: '/printables',
+    name: 'printables',
+    component: () => import('./views/PrintablesView.vue'),
+    meta: { auth: true, parent: true },
+  },
+  {
+    path: '/printables/:id',
+    name: 'bundle-print',
+    component: () => import('./views/BundlePrintView.vue'),
+    meta: { auth: true, parent: true },
+  },
   { path: '/teacher/letter', name: 'letter', component: () => import('./views/LetterView.vue') },
 
   { path: '/progress', redirect: '/parent' },

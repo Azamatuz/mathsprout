@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuth } from '../stores/auth.js'
 import { usePrefs } from '../stores/prefs.js'
 import { errorText, t } from '../strings.js'
+import TrustPoints from '../components/TrustPoints.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -40,6 +41,7 @@ async function submit() {
 <template>
   <section class="card auth-card">
     <h1>{{ t('auth.signupTitle') }}</h1>
+    <TrustPoints compact />
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <form class="form" novalidate @submit.prevent="submit">
       <fieldset class="field">

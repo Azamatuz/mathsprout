@@ -54,6 +54,11 @@ async function logout() {
       <h3>{{ t('teacher.print') }}</h3>
       <p>{{ t('teacher.printText') }}</p>
     </RouterLink>
+    <RouterLink to="/printables" class="card feature link-card">
+      <span class="feature-icon" aria-hidden="true">📦</span>
+      <h3>{{ t('bundles.title') }}</h3>
+      <p>{{ t('bundles.teacherText') }}</p>
+    </RouterLink>
     <a href="/free-math-worksheets/" class="card feature link-card">
       <span class="feature-icon" aria-hidden="true">📚</span>
       <h3>{{ t('teacher.library') }}</h3>

@@ -18,6 +18,7 @@
 
   .paper { box-shadow: none; padding: 0; margin: 0; max-width: none; border-radius: 0; }
   .answer-key-page { break-before: page; page-break-before: always; }
+  .bundle-page + .bundle-page { break-before: page; page-break-before: always; }
 
   .sheet-header { border-bottom: 1.5pt solid #000; margin-bottom: 0.2in; }
   .sheet-title { font-size: 15pt; }

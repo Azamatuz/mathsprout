@@ -44,6 +44,7 @@ def config(request):
         "currency": currency,
         "currency_locked": bool(user.is_authenticated and user.currency),
         "family_children": settings.PLAN_LIMITS["premium"]["children"],
+        "free_daily": settings.PLAN_LIMITS["free"]["daily_worksheets"],
         "prices": pricing.price_numbers(currency),
         "founding": pricing.founding_offer(currency),   # null when over or not set up
     })

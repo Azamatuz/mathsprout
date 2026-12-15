@@ -10,4 +10,6 @@ urlpatterns = [
     path("worksheets/<str:pk>/submit", views.worksheet_submit, name="worksheet-submit"),
     path("worksheets/<str:pk>/retry", views.worksheet_retry, name="worksheet-retry"),
     path("worksheets/<str:pk>/print", views.worksheet_print, name="worksheet-print"),
+    path("bundles", views.bundle_list, name="bundle-list"),
+    path("bundles/<str:bundle_id>", views.bundle_detail, name="bundle-detail"),
 ]

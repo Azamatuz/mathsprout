@@ -9,10 +9,12 @@ changed asks `version()` which behaviour to use.
 History:
   1  first release
   2  times tables 0-10: far fewer 0x and 1x facts (about 1 in 12, was about 1 in 3)
+  3  four new grade 7 skills (Skill.since = 3); g7 mixed review draws from them only
+     on sheets made from v3 on
 """
 from contextvars import ContextVar
 
-CURRENT = 2
+CURRENT = 3
 
 _version: ContextVar[int] = ContextVar("generator_version", default=CURRENT)
 

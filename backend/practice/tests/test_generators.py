@@ -185,6 +185,50 @@ def independent_answer(p) -> str:
     if kind == "slope":
         x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", to_ascii(p.prompt)))
         return str(Fraction(y2 - y1, x2 - x1))
+    if kind == "frac_to_dec":
+        whole, n, d = re.match(r"^Write (?:(\d+) )?(\d+)/(\d+) as a decimal\.$", p.prompt).groups()
+        exact = int(whole or 0) + Fraction(int(n), int(d))
+        assert exact.denominator != 1 and Fraction(Decimal(p.answer)) == exact
+        return p.answer
+    if kind == "linear_table":
+        pairs = [(int(x), int(to_ascii(y))) for x, y in re.findall(r"x = (\d+) → y = (\S+?)[;.]", p.prompt)]
+        (x1, y1), (x2, y2), (x3, y3) = pairs
+        assert y2 - y1 == y3 - y2, "the table must be linear"
+        slope = y2 - y1
+        ask = int(re.search(r"What is y when x = (\d+)\?$", p.prompt).group(1))
+        return str(y1 + slope * (ask - x1))
+    if kind == "circle":
+        nums_ = [Decimal(n) for n in re.findall(r"\d+(?:\.\d+)?", p.prompt)]
+        ask = p.parts["ask"]
+        if ask == "r_to_d":
+            return str(int(nums_[0]) * 2)
+        if ask == "d_to_r":
+            return str(int(nums_[0]) // 2)
+        if ask == "circ_d":
+            return str((nums_[0] * Decimal("3.14")).normalize())
+        if ask == "circ_r":
+            return str((2 * nums_[0] * Decimal("3.14")).normalize())
+        angles = [int(a) for a in re.findall(r"(\d+)°", p.prompt)]
+        assert sum(angles) < 360
+        return str(360 - sum(angles))
+    if kind == "stats":
+        measure, listed = re.match(r"^Find the (mean|median|mode|range) of (.+)\.$", p.prompt).groups()
+        data = [int(n) for n in listed.split(", ")]
+        if measure == "mean":
+            v = Fraction(sum(data), len(data))
+        elif measure == "median":
+            s = sorted(data)
+            m = len(s) // 2
+            v = Fraction(s[m]) if len(s) % 2 else Fraction(s[m - 1] + s[m], 2)
+        elif measure == "mode":
+            from collections import Counter
+            counts = Counter(data).most_common()
+            assert counts[0][1] >= 2 and (len(counts) == 1 or counts[1][1] < counts[0][1]), "one mode"
+            v = Fraction(counts[0][0])
+        else:
+            v = Fraction(max(data) - min(data))
+        assert value(p.answer) == v
+        return p.answer
     raise AssertionError(f"no verifier for kind {kind}")
 
 
@@ -279,6 +323,10 @@ RANGES = {
     "g7.eq.twostep": lambda p: abs(int(p.answer)) <= 10,
     "g7.percent.change": lambda p: value(p.answer).denominator == 1 and value(p.answer) > 0,
     "g7.rational.ops": lambda p: all(abs(n) <= 10 for n in nums(p)),
+    "g7.frac.to.dec": lambda p: p.parts["d"] in (2, 4, 5, 8, 10, 20, 25) and 0 < value(p.answer) < 6,
+    "g7.linear.table": lambda p: 2 <= p.parts["rows"][1][1] - p.parts["rows"][0][1] <= 9 and 0 < int(p.answer) <= 120,
+    "g7.circles": lambda p: 0 < value(p.answer) <= 360,
+    "g7.stats.central": lambda p: 5 <= len(p.parts["data"]) <= 7 and all(1 <= n <= 20 for n in p.parts["data"]),
     "g8.eq.multistep": lambda p: abs(int(p.answer)) <= 10,
     "g8.squares.roots": lambda p: 1 <= int(p.answer) <= 400,
     "g8.exp.rules": lambda p: 0 < int(p.answer) <= 25,
@@ -356,7 +404,8 @@ def test_safe_eval():
 
 def test_catalog_shape():
     for grade in ["K", "1", "2", "3", "4", "5", "6", "7", "8"]:
-        assert 5 <= len(skills_for(grade, "US")) - 1 <= 8, f"grade {grade} should have 5-8 skills + mixed"
+        # Grade 7 has 10: the four Saskatchewan Grade 7 topics added in generator v3.
+        assert 5 <= len(skills_for(grade, "US")) - 1 <= 10, f"grade {grade} should have 5-10 skills + mixed"
     assert {s.id for s in skills_for("2", "CA")} >= {"g2.money.coins.ca"}
     assert "g2.money.coins.us" not in {s.id for s in skills_for("2", "CA")}
 
@@ -375,3 +424,14 @@ def test_old_sheets_keep_their_problems():
     old = [p.prompt for p in build_problems(skill, 123456, SHEET, version=1)]
     assert old[:3] == ["5 × 8 = ?", "2 × 5 = ?", "4 × 8 = ?"]
     assert old != [p.prompt for p in build_problems(skill, 123456, SHEET)]
+
+
+def test_old_mixed_review_sheets_keep_their_problems():
+    """Grade 7 mixed review gained four skills in v3; sheets made before stay the same."""
+    skill = get_skill("g7.mixed")
+    new_ids = {s.id for s in SKILLS if s.since == 3}
+    assert new_ids == {"g7.frac.to.dec", "g7.linear.table", "g7.circles", "g7.stats.central"}
+    old_kinds = {p.parts["kind"] for seed in range(300) for p in build_problems(skill, seed, SHEET, version=2)}
+    assert not old_kinds & {"frac_to_dec", "linear_table", "circle", "stats"}
+    new_kinds = {p.parts["kind"] for seed in range(300) for p in build_problems(skill, seed, SHEET)}
+    assert new_kinds >= {"frac_to_dec", "linear_table", "circle", "stats"}

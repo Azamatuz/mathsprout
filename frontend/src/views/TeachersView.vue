@@ -25,7 +25,7 @@ const auth = useAuth()
   </div>
 
   <section class="card notice-card">
-    <p>🌱 {{ t('teachers.brand') }}</p>
+    <p>🌾 {{ t('teachers.brand') }}</p>
     <p>🏠 {{ t('teachers.home') }}</p>
     <p><a href="/free-math-worksheets/">{{ t('landing.library') }} →</a></p>
   </section>

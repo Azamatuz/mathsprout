@@ -6,6 +6,7 @@ import { useAuth } from '../stores/auth.js'
 import { usePrefs } from '../stores/prefs.js'
 import { errorText, gradeName, t } from '../strings.js'
 import { strandStyle } from '../utils/strands.js'
+import LimitNotice from '../components/LimitNotice.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -20,7 +21,7 @@ const stars = ref({}) // skill id -> best stars for the active child
 const loading = ref(true)
 const creating = ref(null)
 const error = ref('')
-const doneForToday = ref('') // free plan's daily limit, said kindly to the kid
+const limitCode = ref('') // today's free sheet / sample used up
 
 async function load() {
   loading.value = true
@@ -58,7 +59,7 @@ async function start(skill) {
     const ws = await api.createWorksheet(body)
     router.push({ name: 'worksheet', params: { id: ws.id } })
   } catch (e) {
-    if (e.code === 'daily_limit') doneForToday.value = e.message
+    if (['daily_limit', 'sample_limit'].includes(e.code)) limitCode.value = e.code
     else error.value = errorText(e)
     creating.value = null
   }
@@ -78,9 +79,7 @@ async function start(skill) {
   </nav>
 
   <p v-if="error" class="error" role="alert">{{ error }}</p>
-  <div v-if="doneForToday" class="card done-today" role="status">
-    <span aria-hidden="true">🌟</span> {{ doneForToday }}
-  </div>
+  <LimitNotice v-if="limitCode" :code="limitCode" />
   <p v-if="loading" class="muted">…</p>
   <p v-else-if="!strands.length && !error" class="card empty">{{ t('skills.none') }}</p>
 
@@ -89,7 +88,12 @@ async function start(skill) {
     <div class="skill-grid">
       <div v-for="skill in s.skills" :key="skill.id" class="skill-item">
         <button type="button" class="skill-button" :disabled="!!creating" @click="start(skill)">
-          <span class="skill-title">{{ skill.title }}</span>
+          <span class="skill-title">{{ skill.title }}
+            <span
+              v-if="skill.sk && prefs.current === 'CA'" class="tag sk-tag"
+              :title="t('sk.title', skill.sk)"
+            >{{ t('sk.tag', skill.sk) }}</span>
+          </span>
           <span class="skill-desc">{{ creating === skill.id ? t('skills.loading') : skill.description }}</span>
           <span v-if="child" class="skill-stars" :aria-label="`${stars[skill.id] || 0} of 3 stars`">
             <span v-for="i in 3" :key="i" :class="['mini-star', { on: i <= (stars[skill.id] || 0) }]" aria-hidden="true">★</span>

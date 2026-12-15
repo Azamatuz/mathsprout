@@ -86,7 +86,7 @@ REST_FRAMEWORK = {
     "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "0")) or None,
 }
 
-# --- MathSprout settings -------------------------------------------------------
+# --- Prairie Sums settings -------------------------------------------------------
 # Problem counts a worksheet may have. Practice sheets are always 12;
 # printable sheets may use the larger counts (premium-only from phase 3).
 WORKSHEET_DEFAULT_PROBLEMS = 12
@@ -95,8 +95,26 @@ WORKSHEET_PRINT_PROBLEM_CHOICES = (12, 20, 30)
 # What each plan may do: the backend enforces limits only from here (accounts/plans.py).
 # Teachers get every printing feature free (their printouts carry our name and web
 # address) but no child profiles: we never store anything about their students.
+# Free plan: worksheets per family per rolling 24 hours (practice + printables; retries
+# of missed problems are free). Change it on Render without touching code:
+#   FREE_WORKSHEETS_PER_DAY=2        (0 = no limit)
+FREE_WORKSHEETS_PER_DAY = int(os.environ.get("FREE_WORKSHEETS_PER_DAY", "1")) or None
+# Visitors (not signed up): sample sheets per IP address per rolling 24 hours (0 = no
+# limit). A few, not 1: schools and mobile networks put many people behind one address.
+VISITOR_SAMPLES_PER_DAY = int(os.environ.get("VISITOR_SAMPLES_PER_DAY", "3"))
+
+# Printable bundles sold one at a time (practice/bundles.py). Test-ready only: there is no
+# bundle checkout yet, and sales stay off until BUNDLE_SALES_ENABLED=1. Cents, per currency;
+# a bundle with no price for a family's currency isn't for sale to them. US prices are not
+# set on purpose (not decided yet). Bundles not listed come with Premium only.
+BUNDLE_SALES_ENABLED = os.environ.get("BUNDLE_SALES_ENABLED", "") == "1"
+BUNDLE_PRICES = {
+    "fractions-decimals-percents": {"CAD": 999},
+    "sk-grade-7": {"CAD": 1499},
+}
+
 PLAN_LIMITS = {
-    "free": {"children": 1, "daily_worksheets": 5, "stats_days": 7,
+    "free": {"children": 1, "daily_worksheets": FREE_WORKSHEETS_PER_DAY, "stats_days": 7,
              "answer_keys": False, "print_counts": [12]},
     "premium": {"children": 5, "daily_worksheets": None, "stats_days": None,
                 "answer_keys": True, "print_counts": [12, 20, 30]},
@@ -115,10 +133,12 @@ PIN_MAX_ATTEMPTS = 5
 PIN_LOCKOUT_SECONDS = 300
 
 # Public address of the site (password-reset links, sitemap, printed footers).
-SITE_NAME = "MathSprout"
+SITE_NAME = "Prairie Sums"   # the brand: change it here (backend) and BRAND in frontend/src/strings.js
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:5173").rstrip("/")
 FRONTEND_URL = SITE_URL
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "MathSprout <no-reply@mathsprout.example>")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Prairie Sums <no-reply@prairiesums.example>")
+# Where parents' replies go (receipts say "reply to this email"). TODO: a real mailbox.
+SUPPORT_EMAIL = os.environ.get("SUPPORT_EMAIL", "support@prairiesums.example")
 
 # Built Vue app, served by Django/WhiteNoise in production.
 FRONTEND_DIST = Path(os.environ.get("FRONTEND_DIST", BASE_DIR.parent / "frontend" / "dist"))

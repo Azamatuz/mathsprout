@@ -196,6 +196,7 @@ async function logout() {
 
   <section aria-labelledby="print-title">
     <h2 id="print-title">🖨️ {{ t('nav.print') }}</h2>
+    <RouterLink to="/printables" class="btn primary">{{ t('bundles.title') }}</RouterLink>
     <RouterLink to="/print" class="btn ghost">{{ t('parent.printables') }}</RouterLink>
   </section>
 

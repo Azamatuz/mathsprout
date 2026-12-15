@@ -2,6 +2,7 @@
 import { useAuth } from './stores/auth.js'
 import { usePrefs } from './stores/prefs.js'
 import { t } from './strings.js'
+import BrandLogo from './components/BrandLogo.vue'
 
 const auth = useAuth()
 const prefs = usePrefs()
@@ -10,7 +11,7 @@ const prefs = usePrefs()
 <template>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header no-print">
-    <RouterLink :to="auth.isAuthed ? auth.home : '/'" class="brand"><span aria-hidden="true">🌱</span> {{ t('app.name') }}</RouterLink>
+    <RouterLink :to="auth.isAuthed ? auth.home : '/'" class="brand"><BrandLogo /> {{ t('app.name') }}</RouterLink>
     <nav class="site-nav" aria-label="Main">
       <template v-if="auth.isTeacher">
         <RouterLink to="/print">{{ t('nav.print') }}</RouterLink>

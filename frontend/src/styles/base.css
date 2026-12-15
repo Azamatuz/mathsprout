@@ -1,4 +1,4 @@
-/* MathSprout screen styles. Bright colours are for backgrounds and accents;
+/* Prairie Sums screen styles. Bright colours are for backgrounds and accents;
    text stays dark (--ink) for WCAG AA contrast. */
 
 :root {
@@ -57,7 +57,9 @@ a { color: #1d4ed8; }
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   padding: 0.75rem 1.5rem; background: #fff; border-bottom: 3px solid var(--sun);
 }
-.brand { font-weight: 800; font-size: 1.35rem; color: var(--ink); text-decoration: none; }
+.brand { font-weight: 800; font-size: 1.35rem; color: var(--ink); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 0.35rem; }
+.brand-logo { display: inline-block; vertical-align: middle; flex: none; }
 .site-nav { display: flex; align-items: center; gap: 1rem; }
 .site-nav a { color: var(--ink); font-weight: 700; text-decoration: none; }
 .site-nav a.router-link-active { text-decoration: underline; text-decoration-color: var(--sun); text-decoration-thickness: 3px; }

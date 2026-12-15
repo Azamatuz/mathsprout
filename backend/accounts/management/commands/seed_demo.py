@@ -20,7 +20,7 @@ from practice.models import Answer, Worksheet
 from practice.skills import get_skill
 from practice.worksheets import build_problems
 
-DEMO_EMAIL = "demo@mathsprout.test"
+DEMO_EMAIL = "demo@prairiesums.test"
 DEMO_PIN = "1234"
 
 KIDS = [

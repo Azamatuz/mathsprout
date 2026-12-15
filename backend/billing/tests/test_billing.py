@@ -60,6 +60,7 @@ def test_config_usd(client):
     data = client.get("/api/billing/config").json()
     assert data["enabled"] is True and data["currency"] == "USD"
     assert data["family_children"] == 5 and data["founding"] is None
+    assert data["free_daily"] == 1   # the free plan's sheets a day, shown on the site
     assert data["prices"] == {"month_cents": 399, "year_cents": 3199, "year_per_month_cents": 267,
                               "save_cents": 1589, "save_percent": 33}
 

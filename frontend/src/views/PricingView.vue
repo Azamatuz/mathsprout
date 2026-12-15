@@ -6,7 +6,8 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '../api.js'
 import { useAuth } from '../stores/auth.js'
-import { errorText, t, tl } from '../strings.js'
+import { errorText, sheetsPerDay, t, tl } from '../strings.js'
+import TrustPoints from '../components/TrustPoints.vue'
 import { priceTexts } from '../utils/pricing.js'
 
 const router = useRouter()
@@ -48,6 +49,8 @@ async function buy() {
     <h1>{{ t('pricing.title') }}</h1>
     <p class="lead">{{ t('pricing.text') }}</p>
   </section>
+
+  <TrustPoints compact />
   <p v-if="error" class="error" role="alert">{{ error }}</p>
 
   <p v-if="auth.isAuthed && !auth.isTeacher && config.currency" class="muted small center">
@@ -55,7 +58,7 @@ async function buy() {
   </p>
 
   <div v-if="showFounding" class="founding-banner" role="note">
-    <span aria-hidden="true">🌱</span>
+    <span aria-hidden="true">🌾</span>
     <span><strong>{{ t('pricing.foundingTitle') }}:</strong> {{ t('pricing.founding', { price: texts.founding.year }) }}</span>
     <span class="tag">{{ t('pricing.foundingLeft', { n: texts.founding.spotsLeft }) }}</span>
   </div>
@@ -64,7 +67,7 @@ async function buy() {
     <article :class="['card', 'price-card', { current: auth.plan === 'free' && auth.isAuthed && !auth.isTeacher }]">
       <h2>{{ t('pricing.free') }}</h2>
       <p class="price">{{ t('pricing.freePrice') }}</p>
-      <ul><li v-for="item in tl('pricing.freeItems')" :key="item">{{ item }}</li></ul>
+      <ul><li v-for="item in tl('pricing.freeItems', { daily: sheetsPerDay(config.free_daily) })" :key="item">{{ item }}</li></ul>
       <RouterLink v-if="!auth.isAuthed" to="/signup" class="btn ghost">{{ t('pricing.start') }}</RouterLink>
       <span v-else-if="auth.plan === 'free'" class="tag center">{{ t('pricing.current') }}</span>
     </article>
@@ -91,7 +94,7 @@ async function buy() {
           <p class="price-sub">{{ texts.yearBilled }}</p>
           <p class="save-line">{{ texts.saveAmount }}</p>
           <p v-if="showFounding" class="founding-line">
-            🌱 {{ t('pricing.foundingPrice', { price: texts.founding.year }) }}
+            🌾 {{ t('pricing.foundingPrice', { price: texts.founding.year }) }}
           </p>
         </template>
         <p v-else class="price-sub">{{ t('price.billedMonthly') }}</p>

@@ -1,8 +1,13 @@
 // Every UI string lives here so a French UI can be added later by adding a
 // second dictionary. Use t('key.path', { name: 'value' }) in components.
 
+// The brand. Renaming the app = change this, SITE_NAME in backend/config/settings/base.py,
+// the <title> in index.html, and frontend/public/logo.svg (the logo).
+export const BRAND = 'Prairie Sums'
+export const SUPPORT_EMAIL = 'support@prairiesums.example' // TODO: real address
+
 const en = {
-  app: { name: 'MathSprout', tagline: 'Math practice that grows with your kid.', loading: 'Loading…' },
+  app: { name: BRAND, tagline: 'Math practice that grows with your kid.', loading: 'Loading…' },
   nav: {
     home: 'Home',
     practice: 'Practice',
@@ -44,14 +49,14 @@ const en = {
     f3Text: 'A friendly timer for speed practice.',
     pricingTitle: 'Simple pricing',
     free: 'Free',
-    freeText: '1 child, 5 worksheets a day, 7 days of stats.',
+    freeText: '1 child, {daily}, 7 days of stats.',
     premium: 'Premium',
     premiumText: 'Up to 5 kids, unlimited worksheets, answer keys, full history.',
+    premiumPrice: '{year} or {month}',
     teachersTitle: 'Teachers',
     teachersText: 'Free printables with answer keys, no student data.',
     library: 'Browse the free worksheet library',
     cta: 'Create a free parent account',
-    privacy: 'No ads. No tracking. Kids only ever enter a nickname.',
   },
   auth: {
     signupTitle: 'Create your free account',
@@ -93,7 +98,7 @@ const en = {
     text: 'Start free. Upgrade when your family wants more.',
     free: 'Free',
     freePrice: '$0',
-    freeItems: ['1 child profile', '5 worksheets a day', 'Last 7 days of stats', 'Printable worksheets (12 problems)'],
+    freeItems: ['1 child profile', '{daily}', 'Last 7 days of stats', 'Printable worksheets (12 problems)'],
     premium: 'Premium',
     family: 'One subscription for the whole family: up to {n} children.',
     premiumItems: [
@@ -142,7 +147,7 @@ const en = {
     how2Text: 'Give a sheet above or below grade level: you can hide the grade on the paper.',
     how3Title: 'Answer keys included',
     how3Text: 'Every sheet can print with an answer key page, and 20 or 30 problems if you like.',
-    brand: 'Because teacher accounts are free, every printed sheet carries a small MathSprout footer with our web address.',
+    brand: `Because teacher accounts are free, every printed sheet carries a small ${BRAND} footer with our web address.`,
     home: 'Families who want to practise at home can create their own parent account; that’s between them and us, never through your class.',
     cta: 'Create a free teacher account',
   },
@@ -154,7 +159,7 @@ const en = {
     letter: 'Print a letter for families',
     letterText: 'A one-page note inviting families to practise at home with their own free account.',
     brandTitle: 'About the footer on your printouts',
-    brand: 'Teacher accounts are free, so every printed sheet shows a small MathSprout footer with our web address. Thank you for helping families find us!',
+    brand: `Teacher accounts are free, so every printed sheet shows a small ${BRAND} footer with our web address. Thank you for helping families find us!`,
     privacyTitle: 'Student privacy',
     privacy: 'We never ask for student information. Please don’t write student names into the app; just print and hand out.',
   },
@@ -202,7 +207,7 @@ const en = {
     cancelYes: 'Yes, cancel',
     cancelNo: 'Keep Premium',
     cancelled: 'Cancelled. We’ve emailed you a confirmation.',
-    refundYearly: 'On a yearly plan and want a refund of the unused days? Write to support@mathsprout.example and we’ll refund them in the currency you paid.',
+    refundYearly: `On a yearly plan and want a refund of the unused days? Write to ${SUPPORT_EMAIL} and we’ll refund them in the currency you paid.`,
     history: 'Payment history',
     receipt: 'Receipt',
     noPayments: 'No payments yet.',
@@ -211,7 +216,7 @@ const en = {
     active: 'Premium is active. Thank you!',
     off: 'Payments are not switched on yet.',
     limitKids: 'The free plan has {n} child profile. Upgrade for up to 5.',
-    dailyNote: 'Free plan: {n} worksheets per child per day.',
+    dailyNote: 'Free plan: {daily} (practice and printables).',
     currency: 'Prices in {currency}.',
   },
   deleteAccount: {
@@ -315,6 +320,62 @@ const en = {
     tipCorrect: '{c}/{n} correct ({p}%)',
   },
   grade: { label: 'Grade', K: 'Kindergarten' },
+  bundles: {
+    title: 'My printables',
+    text: 'Ready-made packs of worksheets with a separate answer key. Print them as often as you like, or save them as PDF.',
+    teacherText: 'Ready-made packs with answer keys, free for teachers.',
+    grades: 'Grades {grades}',
+    grade: 'Grade {grades}',
+    printAll: 'Print',
+    sheets: '{n} worksheets',
+    free: 'Free',
+    premium: 'Premium',
+    locked: 'Part of Premium (free for teachers).',
+    printSheets: 'Worksheets',
+    printKey: 'Answer key',
+    sheetsOnly: '{n} worksheets. The answer key prints separately.',
+    keyOnly: 'Answer key only. Keep it for the grown-up!',
+    pdfHint: 'Tip: to keep a PDF, choose “Save as PDF” in the print dialog.',
+    skAligned: 'Aligned to Saskatchewan Mathematics 7, all four strands. Not an official Ministry of Education resource.',
+    oneTime: 'Or buy this pack on its own: {price}, one time.',
+    items: {
+      'times-tables': {
+        title: 'Times Tables Pack',
+        text: 'Multiplication facts to 10 × 10 and matching division, with only a few easy 0× and 1× facts.',
+      },
+      'fractions-decimals-percents': {
+        title: 'Fractions, Decimals & Percents Pack',
+        text: 'Equivalent fractions to dividing fractions, decimal operations, and percents.',
+      },
+      'sk-grade-7': {
+        title: 'Saskatchewan Grade 7 Pack',
+        text: 'One sheet per outcome: decimals, fractions as decimals, percents, adding fractions, integers, tables of values, equations, circles, and mean, median, mode and range.',
+      },
+    },
+  },
+  trust: {
+    title: 'Made by people, for kids',
+    noAi: 'No AI. No chatbot. No AI tutor giving answers. Your child does the thinking.',
+    noAds: 'No ads. No tracking. Kids only ever use a nickname.',
+    human: 'Human-designed practice for kindergarten to grade 8. Grade 7 is aligned to Saskatchewan math: Number, Patterns and Relations, Shape and Space, Statistics and Probability.',
+  },
+  sk: {
+    tag: 'SK {code}',
+    title: 'Saskatchewan Grade 7 outcome {code} ({strand}): {outcome}',
+    sheetLine: 'Saskatchewan Grade 7 · {strand} · {code}',
+  },
+  limits: {
+    perDayOne: '1 worksheet a day',
+    perDayMany: '{n} worksheets a day',
+    unlimited: 'Unlimited worksheets',
+    dailyDone: 'You finished today’s free sheet. Great work!',
+    dailyMore: 'A new free sheet is ready 24 hours after the last one.',
+    dailyParent: 'Want more today? Premium gives the whole family unlimited sheets.',
+    seePlans: 'For grown-ups: see plans',
+    sampleDone: 'That’s today’s free sample. Nice work!',
+    sampleMore: 'Sign up free to practise every day. Kids only ever use a nickname.',
+    signUp: 'Sign up free',
+  },
   skills: {
     title: 'Pick a skill',
     hello: 'Hi {name}! Pick a skill',
@@ -349,7 +410,6 @@ const en = {
     greater: 'greater than',
     equal: 'equal to',
     retrySheet: 'Retry: the ones you missed',
-    dailyDone: 'That’s 5 worksheets today. Great work! Come back tomorrow for more.',
     hintRemainder: 'like 12 R 3',
     hintFraction: 'like 3/4',
     hintMixed: 'like 1 1/2 or 3/2',
@@ -393,7 +453,7 @@ const en = {
     keyLocked: 'Open the parent area to print answer keys.',
     keyPremium: 'Answer keys are part of Premium (free for teachers).',
     countLocked: '20 and 30 problems: Premium, free for teachers',
-    brandNote: 'Printed sheets show a small MathSprout footer with our web address.',
+    brandNote: `Printed sheets show a small ${BRAND} footer with our web address.`,
     make: 'Make worksheet',
     print: 'Print this sheet',
     another: 'Make another',
@@ -425,6 +485,14 @@ export function t(key, vars = {}) {
   const value = key.split('.').reduce((obj, part) => (obj == null ? obj : obj[part]), dictionaries[current])
   if (typeof value !== 'string') return key
   return value.replace(/\{(\w+)\}/g, (_, name) => (name in vars ? String(vars[name]) : `{${name}}`))
+}
+
+/** "1 worksheet a day" / "5 worksheets a day" (the free plan's daily sheets).
+ *  null = the server has no limit set (FREE_WORKSHEETS_PER_DAY=0); undefined = not loaded yet. */
+export function sheetsPerDay(n) {
+  if (n === null) return t('limits.unlimited')
+  if (n === undefined || n === 1) return t('limits.perDayOne')
+  return t('limits.perDayMany', { n })
 }
 
 export function gradeName(grade) {

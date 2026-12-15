@@ -23,6 +23,7 @@ from rest_framework.response import Response
 from accounts.models import ChildProfile
 from accounts.permissions import parent_unlocked
 from accounts.plans import limits
+from billing.pricing import checkout_currency
 
 from . import bundles, demo
 from .checking import evaluate
@@ -375,9 +376,11 @@ def bundle_list(request):
     denied = _bundle_access(request)
     if denied:
         return denied
+    currency = checkout_currency(request.user)
     return Response({"bundles": [
         {"id": b.id, "grades": b.grades, "sheets": len(b.sheets), "free": b.free,
-         "unlocked": bundles.can_open(request.user, b)}
+         "sk_aligned": b.sk_aligned, "unlocked": bundles.can_open(request.user, b),
+         "price": bundles.price(b, currency)}
         for b in bundles.BUNDLES
     ]})
 

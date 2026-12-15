@@ -10,8 +10,15 @@ How families get them (and why):
     to store, leak through a public URL or lose.
   * One bundle is free for every account (the sample); the others come with Premium
     and are free for teachers, like every other printing feature.
-  * Email delivery is a later step (it needs a sending domain and provider); the
-    library is enough on its own and is what an email would link to.
+  * Email is the receipt, not the delivery: when one-time sales are switched on, the
+    parent (never a child) gets a plain-text receipt with a link back to this library
+    (billing/receipts.py). The link is the ordinary, login-protected library page, not a
+    file URL: there is nothing in the email that works without the parent's login,
+    so a forwarded or leaked email gives nothing away. Parent page = source of truth,
+    email = proof of purchase and a way back from another device.
+  * Prices: settings.BUNDLE_PRICES (one-time, per currency) and BUNDLE_SALES_ENABLED.
+    Off by default and there is no checkout for bundles yet: today they come with
+    Premium (and free for teachers), one is free for everyone.
 
 Titles and descriptions are UI text, so they live in frontend/src/strings.js
 (bundles.<id>). Change a bundle's sheets only by adding a new bundle id: families
@@ -21,6 +28,8 @@ from __future__ import annotations
 
 import zlib
 from dataclasses import dataclass
+
+from django.conf import settings
 
 from accounts.plans import plan_key
 
@@ -33,10 +42,12 @@ PROBLEMS_PER_SHEET = 12
 @dataclass(frozen=True)
 class Bundle:
     id: str
+    title: str                       # English title for receipts (the UI uses strings.js)
     grades: str                      # shown on the card, e.g. "3-4"
     sheets: tuple[str, ...]          # one skill id per sheet, in order
     free: bool = False               # the free sample every account gets
     generator_version: int = 2       # fixed, so the bundle never changes
+    sk_aligned: bool = False         # every sheet carries a Saskatchewan Grade 7 outcome
 
     def seed(self, index: int) -> int:
         """A fixed six-digit seed per sheet."""
@@ -44,19 +55,23 @@ class Bundle:
 
 
 BUNDLES = (
-    Bundle("times-tables", "3-4", free=True, sheets=(
+    Bundle("times-tables", "Times Tables Pack", "3-4", free=True, sheets=(
         "g3.mul.facts", "g3.mul.facts", "g3.mul.facts", "g3.mul.facts",
         "g3.div.facts", "g3.div.facts",
     )),
-    Bundle("fractions-decimals-percents", "4-7", sheets=(
+    Bundle("fractions-decimals-percents", "Fractions, Decimals & Percents Pack", "4-7", sheets=(
         "g4.frac.equivalent", "g4.frac.addsub.like", "g5.frac.addsub.unlike", "g5.frac.times.whole",
         "g5.dec.addsub", "g5.dec.mul", "g6.frac.divide", "g6.percent.of", "g7.percent.change",
     )),
-    Bundle("grade-7", "7", sheets=(
-        "g7.int.addsub", "g7.int.muldiv", "g7.eq.onestep", "g7.eq.twostep",
-        "g7.percent.change", "g7.rational.ops",
-        "g7.int.addsub", "g7.int.muldiv", "g7.eq.onestep", "g7.eq.twostep",
-        "g7.percent.change", "g7.rational.ops",
+    # One sheet per Saskatchewan Mathematics 7 outcome we cover, in strand order:
+    # Number, Patterns and Relations, Shape and Space, Statistics and Probability
+    # (codes in practice/curriculum.py). Replaces an unreleased US-style "grade-7" pack.
+    Bundle("sk-grade-7", "Saskatchewan Grade 7 Pack", "7", generator_version=3, sk_aligned=True, sheets=(
+        "g5.dec.addsub", "g5.dec.mul", "g7.frac.to.dec", "g6.percent.of",
+        "g5.frac.addsub.unlike", "g7.int.addsub",
+        "g7.linear.table", "g7.eq.onestep",
+        "g7.circles",
+        "g7.stats.central",
     )),
 )
 _BY_ID = {b.id: b for b in BUNDLES}
@@ -71,6 +86,14 @@ def can_open(user, bundle: Bundle) -> bool:
     if not getattr(user, "is_authenticated", False):
         return False
     return bundle.free or plan_key(user) in ("premium", "teacher")
+
+
+def price(bundle: Bundle, currency: str) -> dict | None:
+    """One-time price, or None (sales off, or no price set for this currency)."""
+    if not settings.BUNDLE_SALES_ENABLED:
+        return None
+    cents = settings.BUNDLE_PRICES.get(bundle.id, {}).get(currency)
+    return {"cents": cents, "currency": currency} if cents else None
 
 
 def sheets(bundle: Bundle, *, answer_key: bool) -> list[dict]:

@@ -103,6 +103,16 @@ FREE_WORKSHEETS_PER_DAY = int(os.environ.get("FREE_WORKSHEETS_PER_DAY", "1")) or
 # limit). A few, not 1: schools and mobile networks put many people behind one address.
 VISITOR_SAMPLES_PER_DAY = int(os.environ.get("VISITOR_SAMPLES_PER_DAY", "3"))
 
+# Printable bundles sold one at a time (practice/bundles.py). Test-ready only: there is no
+# bundle checkout yet, and sales stay off until BUNDLE_SALES_ENABLED=1. Cents, per currency;
+# a bundle with no price for a family's currency isn't for sale to them. US prices are not
+# set on purpose (not decided yet). Bundles not listed come with Premium only.
+BUNDLE_SALES_ENABLED = os.environ.get("BUNDLE_SALES_ENABLED", "") == "1"
+BUNDLE_PRICES = {
+    "fractions-decimals-percents": {"CAD": 999},
+    "sk-grade-7": {"CAD": 1499},
+}
+
 PLAN_LIMITS = {
     "free": {"children": 1, "daily_worksheets": FREE_WORKSHEETS_PER_DAY, "stats_days": 7,
              "answer_keys": False, "print_counts": [12]},

@@ -6,6 +6,7 @@ import { onMounted, ref } from 'vue'
 import { api } from '../api.js'
 import { useAuth } from '../stores/auth.js'
 import { errorText, t } from '../strings.js'
+import { money } from '../utils/pricing.js'
 
 const auth = useAuth()
 const list = ref([])
@@ -41,6 +42,8 @@ onMounted(async () => {
       </p>
       <h2 class="bundle-title">{{ t(`bundles.items.${b.id}.title`) }}</h2>
       <p>{{ t(`bundles.items.${b.id}.text`) }}</p>
+      <p v-if="b.sk_aligned" class="muted small">{{ t('bundles.skAligned') }}</p>
+      <p v-if="b.price && !b.unlocked" class="muted small">{{ t('bundles.oneTime', { price: money(b.price.cents, b.price.currency) }) }}</p>
       <div v-if="b.unlocked" class="bundle-actions">
         <RouterLink :to="{ name: 'bundle-print', params: { id: b.id } }" class="btn primary">
           {{ t('bundles.printSheets') }}

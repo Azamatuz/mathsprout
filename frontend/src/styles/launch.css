@@ -97,3 +97,7 @@
   .sheet-footer { display: flex !important; }
   .sheet-footer.print-only { display: flex !important; }
 }
+
+/* Saskatchewan Grade 7 outcome labels (skill cards, bundle sheets) */
+.sk-tag { background: #e6f4ea; white-space: nowrap; }
+.sk-line { margin: -0.25rem 0 0.5rem; font-size: 0.8rem; font-weight: 700; color: #4b5563; }

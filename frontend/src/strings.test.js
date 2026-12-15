@@ -19,9 +19,18 @@ describe('free-plan wording follows the server number', () => {
 describe('bundle texts', () => {
   it('has a title and text for every bundle the server lists', () => {
     // keep in step with backend/practice/bundles.py BUNDLES
-    for (const id of ['times-tables', 'fractions-decimals-percents', 'grade-7']) {
+    for (const id of ['times-tables', 'fractions-decimals-percents', 'sk-grade-7']) {
       expect(t(`bundles.items.${id}.title`)).not.toContain('bundles.items')
       expect(t(`bundles.items.${id}.text`)).not.toContain('bundles.items')
     }
+  })
+})
+
+describe('Saskatchewan labels', () => {
+  it('names the code and strand, and never claims endorsement', () => {
+    expect(t('sk.tag', { code: 'N7.6' })).toBe('SK N7.6')
+    expect(t('sk.sheetLine', { code: 'SS7.1', strand: 'Shape and Space' })).toBe('Saskatchewan Grade 7 · Shape and Space · SS7.1')
+    expect(t('bundles.skAligned')).toContain('Not an official')
+    expect(t('trust.human')).not.toMatch(/approved|endorsed|official/i)
   })
 })

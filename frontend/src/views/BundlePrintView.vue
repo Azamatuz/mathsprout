@@ -54,6 +54,7 @@ function print() {
     <template v-if="!wantKey">
       <div v-for="s in data.sheets" :key="s.number" class="paper bundle-page">
         <SheetHeader :skill="s.skill" on-screen />
+        <p v-if="s.skill.sk" class="sk-line">{{ t('sk.sheetLine', s.skill.sk) }}</p>
         <div class="problem-grid paper-grid">
           <ProblemCard v-for="p in s.problems" :key="p.index" :problem="p" mode="print" />
         </div>
@@ -63,6 +64,7 @@ function print() {
     <template v-else>
       <div v-for="s in data.sheets" :key="s.number" class="paper bundle-page">
         <SheetHeader :skill="s.skill" on-screen answer-key />
+        <p v-if="s.skill.sk" class="sk-line">{{ t('sk.sheetLine', s.skill.sk) }}</p>
         <div class="problem-grid paper-grid">
           <ProblemCard
             v-for="p in s.problems" :key="p.index"

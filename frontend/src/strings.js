@@ -336,6 +336,8 @@ const en = {
     sheetsOnly: '{n} worksheets. The answer key prints separately.',
     keyOnly: 'Answer key only. Keep it for the grown-up!',
     pdfHint: 'Tip: to keep a PDF, choose “Save as PDF” in the print dialog.',
+    skAligned: 'Aligned to Saskatchewan Mathematics 7, all four strands. Not an official Ministry of Education resource.',
+    oneTime: 'Or buy this pack on its own: {price}, one time.',
     items: {
       'times-tables': {
         title: 'Times Tables Pack',
@@ -345,9 +347,9 @@ const en = {
         title: 'Fractions, Decimals & Percents Pack',
         text: 'Equivalent fractions to dividing fractions, decimal operations, and percents.',
       },
-      'grade-7': {
-        title: 'Grade 7 Pack',
-        text: 'Integers, one- and two-step equations, percent change, and fractions and decimals with negatives.',
+      'sk-grade-7': {
+        title: 'Saskatchewan Grade 7 Pack',
+        text: 'One sheet per outcome: decimals, fractions as decimals, percents, adding fractions, integers, tables of values, equations, circles, and mean, median, mode and range.',
       },
     },
   },
@@ -355,7 +357,12 @@ const en = {
     title: 'Made by people, for kids',
     noAi: 'No AI. No chatbot. No AI tutor giving answers. Your child does the thinking.',
     noAds: 'No ads. No tracking. Kids only ever use a nickname.',
-    human: 'Every worksheet is designed by people, for kindergarten to grade 8.',
+    human: 'Human-designed practice for kindergarten to grade 8. Grade 7 is aligned to Saskatchewan math: Number, Patterns and Relations, Shape and Space, Statistics and Probability.',
+  },
+  sk: {
+    tag: 'SK {code}',
+    title: 'Saskatchewan Grade 7 outcome {code} ({strand}): {outcome}',
+    sheetLine: 'Saskatchewan Grade 7 · {strand} · {code}',
   },
   limits: {
     perDayOne: '1 worksheet a day',

@@ -88,7 +88,12 @@ async function start(skill) {
     <div class="skill-grid">
       <div v-for="skill in s.skills" :key="skill.id" class="skill-item">
         <button type="button" class="skill-button" :disabled="!!creating" @click="start(skill)">
-          <span class="skill-title">{{ skill.title }}</span>
+          <span class="skill-title">{{ skill.title }}
+            <span
+              v-if="skill.sk && prefs.current === 'CA'" class="tag sk-tag"
+              :title="t('sk.title', skill.sk)"
+            >{{ t('sk.tag', skill.sk) }}</span>
+          </span>
           <span class="skill-desc">{{ creating === skill.id ? t('skills.loading') : skill.description }}</span>
           <span v-if="child" class="skill-stars" :aria-label="`${stars[skill.id] || 0} of 3 stars`">
             <span v-for="i in 3" :key="i" :class="['mini-star', { on: i <= (stars[skill.id] || 0) }]" aria-hidden="true">★</span>

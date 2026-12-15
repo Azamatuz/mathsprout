@@ -20,6 +20,8 @@ const STRANDS = {
   'Number theory': { color: 'var(--leaf)', icon: '🔍' },
   'Scientific notation': { color: 'var(--teal)', icon: '🔬' },
   Geometry: { color: 'var(--sun)', icon: '📐' },
+  'Patterns & relations': { color: 'var(--teal)', icon: '📈' },
+  Data: { color: 'var(--grape)', icon: '📊' },
   'Mixed review': { color: 'var(--sun)', icon: '🎲' },
 }
 

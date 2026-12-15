@@ -52,7 +52,7 @@ export const privacy = [
   },
   {
     h: 'Contact',
-    p: [`Questions about privacy: ${PRIVACY_EMAIL}.`],
+    p: [`Questions about privacy: ${PRIVACY_EMAIL} (TODO: real address).`],
   },
 ]
 
@@ -68,7 +68,7 @@ export const terms = [
     h: 'Free plan, Premium and teacher accounts',
     p: [
       'The free plan has limits described on the pricing page. Premium is a subscription billed monthly or yearly through Stripe; you can cancel at any time and keep Premium until the end of the period you paid for.',
-      `Refunds: if you cancel a yearly plan early, you can ask for a prorated refund of the unused days (the amount you paid × days left ÷ days in the year), in the currency you paid, by writing to ${SUPPORT_EMAIL}. Monthly plans are not refunded; Premium continues until the end of the month you paid for. This does not limit any refund rights you have under the law where you live.`,
+      `Refunds: if you cancel a yearly plan early, you can ask for a prorated refund of the unused days (the amount you paid × days left ÷ days in the year), in the currency you paid, by writing to ${SUPPORT_EMAIL} (TODO: real address). Monthly plans are not refunded; Premium continues until the end of the month you paid for. This does not limit any refund rights you have under the law where you live.`,
       'Teacher accounts are free and include printing features. Printed sheets carry our name and web address. Teacher accounts must not be used to store information about students.',
     ],
   },

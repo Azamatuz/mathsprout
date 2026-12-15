@@ -46,7 +46,8 @@ def linear_table(rng) -> Problem:
 
 def circle(rng) -> Problem:
     """Radius <-> diameter, circumference with π ≈ 3.14, or a missing central angle."""
-    kind = rng.choice(["r_to_d", "d_to_r", "circ_d", "circ_r", "angle"])
+    # Mostly circumference and central angles; radius <-> diameter is the warm-up.
+    kind = rng.choice(["r_to_d", "d_to_r", "circ_d", "circ_d", "circ_r", "circ_r", "angle", "angle"])
     if kind == "r_to_d":
         r = rng.randint(2, 40)
         return Problem(prompt=f"A circle has a radius of {r} cm. What is its diameter (in cm)?",

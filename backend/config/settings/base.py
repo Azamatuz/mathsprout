@@ -137,6 +137,8 @@ SITE_NAME = "Prairie Sums"   # the brand: change it here (backend) and BRAND in 
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:5173").rstrip("/")
 FRONTEND_URL = SITE_URL
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Prairie Sums <no-reply@prairiesums.example>")
+# Where parents' replies go (receipts say "reply to this email"). TODO: a real mailbox.
+SUPPORT_EMAIL = os.environ.get("SUPPORT_EMAIL", "support@prairiesums.example")
 
 # Built Vue app, served by Django/WhiteNoise in production.
 FRONTEND_DIST = Path(os.environ.get("FRONTEND_DIST", BASE_DIR.parent / "frontend" / "dist"))

@@ -399,4 +399,5 @@ def bundle_detail(request, bundle_id):
                     status.HTTP_403_FORBIDDEN, "plan_limit")
     wants_key = request.query_params.get("answer_key") in ("1", "true", "yes")
     return Response({"id": bundle.id, "grades": bundle.grades, "free": bundle.free,
+                     "sk_aligned": bundle.sk_aligned,
                      "sheets": bundles.sheets(bundle, answer_key=wants_key)})

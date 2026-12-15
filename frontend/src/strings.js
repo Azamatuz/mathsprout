@@ -367,6 +367,7 @@ const en = {
   limits: {
     perDayOne: '1 worksheet a day',
     perDayMany: '{n} worksheets a day',
+    unlimited: 'Unlimited worksheets',
     dailyDone: 'You finished today’s free sheet. Great work!',
     dailyMore: 'A new free sheet is ready 24 hours after the last one.',
     dailyParent: 'Want more today? Premium gives the whole family unlimited sheets.',
@@ -486,9 +487,12 @@ export function t(key, vars = {}) {
   return value.replace(/\{(\w+)\}/g, (_, name) => (name in vars ? String(vars[name]) : `{${name}}`))
 }
 
-/** "1 worksheet a day" / "5 worksheets a day" (the free plan's daily sheets). */
+/** "1 worksheet a day" / "5 worksheets a day" (the free plan's daily sheets).
+ *  null = the server has no limit set (FREE_WORKSHEETS_PER_DAY=0); undefined = not loaded yet. */
 export function sheetsPerDay(n) {
-  return n === 1 ? t('limits.perDayOne') : t('limits.perDayMany', { n })
+  if (n === null) return t('limits.unlimited')
+  if (n === undefined || n === 1) return t('limits.perDayOne')
+  return t('limits.perDayMany', { n })
 }
 
 export function gradeName(grade) {

@@ -69,7 +69,7 @@ BUNDLES = (
     Bundle("sk-grade-7", "Saskatchewan Grade 7 Pack", "7", generator_version=3, sk_aligned=True, sheets=(
         "g5.dec.addsub", "g5.dec.mul", "g7.frac.to.dec", "g6.percent.of",
         "g5.frac.addsub.unlike", "g7.int.addsub",
-        "g7.linear.table", "g7.eq.onestep",
+        "g7.linear.table",
         "g7.circles",
         "g7.stats.central",
     )),

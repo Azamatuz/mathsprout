@@ -205,9 +205,9 @@ _G7 = [
     S("g7.linear.table", "7", "Patterns & relations", "Tables of values",
       "Find the rule in a table, then use it.", "integer", grade7.linear_table, since=3),
     S("g7.circles", "7", "Geometry", "Circles",
-      "Radius, diameter, circumference (π ≈ 3.14) and central angles.", "decimal", grade7.circle, since=3),
+      "Radius, diameter, circumference (π ≈ 3.14) and central angles.", "measure", grade7.circle, since=3),
     S("g7.stats.central", "7", "Data", "Mean, median, mode and range",
-      "Small sets of whole numbers.", "decimal", grade7.central_tendency, since=3),
+      "Small sets of whole numbers.", "measure", grade7.central_tendency, since=3),
 ]
 
 _G8 = [

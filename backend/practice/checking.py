@@ -16,7 +16,7 @@ from math import gcd
 
 ANSWER_TYPES = (
     "int", "integer", "decimal", "fraction", "mixed", "remainder",
-    "equation", "expression_value", "comparison", "time", "money",
+    "equation", "expression_value", "comparison", "time", "money", "measure",
 )
 
 
@@ -298,6 +298,16 @@ def _check_money(given: str, expected: str, **_) -> CheckResult:
     return CheckResult(exp in cands)
 
 
+_UNIT = re.compile(r"\s*(cm|centimet(?:er|re)s?|°|degrees?|deg)\.?$", re.IGNORECASE)
+
+
+def _check_measure(given: str, expected: str, **_) -> CheckResult:
+    """A measurement or a data value: '12.56' == '12.56 cm', '120' == '120°' == '120 degrees',
+    '13.5' == '13 1/2' == '27/2' == '13,5'. Only the unit words above may follow the number."""
+    g = _UNIT.sub("", (given or "").strip())
+    return CheckResult(_check_decimal(g, expected).correct or _check_expression_value(g, expected).correct)
+
+
 _CHECKERS = {
     "int": _check_int,
     "integer": _check_int,        # same rule; negatives are allowed by parse_int
@@ -310,6 +320,7 @@ _CHECKERS = {
     "comparison": _check_comparison,
     "time": _check_time,
     "money": _check_money,
+    "measure": _check_measure,
 }
 
 

@@ -45,4 +45,5 @@ def bundle_receipt(user, bundle: Bundle, *, cents: int, currency: str, when=None
         f"Questions or a refund? Reply to this email.\n\n"
         f"{name}\n"
     )
-    return EmailMessage(subject=f"Your {name} receipt: {bundle.title}", body=body, to=[user.email])
+    return EmailMessage(subject=f"Your {name} receipt: {bundle.title}", body=body, to=[user.email],
+                        reply_to=[settings.SUPPORT_EMAIL])

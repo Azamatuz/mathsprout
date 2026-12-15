@@ -121,3 +121,14 @@ def test_unknown_answer_type():
                                         (104, "$1.04"), (260, "$2.60"), (1234, "$12.34")])
 def test_format_money(cents, text):
     assert format_money(cents) == text
+
+
+@pytest.mark.parametrize("given,expected,ok", [
+    ("12.56", "12.56", True), ("12.56 cm", "12.56", True), ("12,56 cm", "12.56", True),
+    ("120°", "120", True), ("120 degrees", "120", True), ("120 deg", "120", True),
+    ("13.5", "13.5", True), ("13 1/2", "13.5", True), ("27/2", "13.5", True),
+    ("12.5", "12.56", False), ("12.56 m", "12.56", False), ("120 cm2", "120", False),
+])
+def test_measure_answers_allow_units_and_fractions(given, expected, ok):
+    """Circles and data sets: kids may type the unit, or a median of 13.5 as 13 1/2."""
+    assert evaluate(given, expected, "measure").correct is ok

@@ -5,6 +5,8 @@ describe('free-plan wording follows the server number', () => {
   it('says 1 worksheet or n worksheets', () => {
     expect(sheetsPerDay(1)).toBe('1 worksheet a day')
     expect(sheetsPerDay(2)).toBe('2 worksheets a day')
+    expect(sheetsPerDay(null)).toBe('Unlimited worksheets')      // FREE_WORKSHEETS_PER_DAY=0
+    expect(sheetsPerDay(undefined)).toBe('1 worksheet a day')     // before the config loads
   })
   it('fills the pricing texts', () => {
     expect(t('landing.freeText', { daily: sheetsPerDay(1) })).toBe('1 child, 1 worksheet a day, 7 days of stats.')

@@ -67,7 +67,7 @@ async function buy() {
     <article :class="['card', 'price-card', { current: auth.plan === 'free' && auth.isAuthed && !auth.isTeacher }]">
       <h2>{{ t('pricing.free') }}</h2>
       <p class="price">{{ t('pricing.freePrice') }}</p>
-      <ul><li v-for="item in tl('pricing.freeItems', { daily: sheetsPerDay(config.free_daily ?? 1) })" :key="item">{{ item }}</li></ul>
+      <ul><li v-for="item in tl('pricing.freeItems', { daily: sheetsPerDay(config.free_daily) })" :key="item">{{ item }}</li></ul>
       <RouterLink v-if="!auth.isAuthed" to="/signup" class="btn ghost">{{ t('pricing.start') }}</RouterLink>
       <span v-else-if="auth.plan === 'free'" class="tag center">{{ t('pricing.current') }}</span>
     </article>

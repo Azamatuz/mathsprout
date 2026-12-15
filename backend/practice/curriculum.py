@@ -8,7 +8,9 @@ endorsement by the Ministry: say "aligned to", never "approved by".
 Only clear matches are listed. Left out on purpose, because Saskatchewan teaches them
 after Grade 7: multiplying and dividing integers (g7.int.muldiv), two-step equations
 with negative numbers (g7.eq.twostep) and operations on negative fractions
-(g7.rational.ops). Don't add a code here without checking its statement at the source.
+(g7.rational.ops). One-step equations (g7.eq.onestep) are not labelled P7.3/P7.4
+either: half of them are ax = b or x ÷ a = b with negatives, which needs integer
+multiplication and division. Don't add a code here without checking its statement at the source.
 """
 from __future__ import annotations
 
@@ -30,7 +32,6 @@ OUTCOMES = {
     "N7.5": "Add and subtract positive fractions and mixed numbers",
     "N7.6": "Add and subtract integers",
     "P7.1": "Patterns, graphs and linear relations",
-    "P7.4": "Linear equations x + a = b with integers",
     "SS7.1": "Circles: circumference and central angles",
     "SP7.1": "Mean, median, mode and range",
 }
@@ -44,7 +45,6 @@ SK_GRADE7 = {
     "g5.frac.addsub.unlike": "N7.5",
     "g7.int.addsub": "N7.6",
     "g7.linear.table": "P7.1",
-    "g7.eq.onestep": "P7.4",
     "g7.circles": "SS7.1",
     "g7.stats.central": "SP7.1",
 }

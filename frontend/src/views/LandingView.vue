@@ -72,7 +72,7 @@ watch(() => prefs.country, load)
   <section aria-labelledby="pricing-title">
     <h2 id="pricing-title">{{ t('landing.pricingTitle') }}</h2>
     <div class="features mb-2">
-      <div class="card"><h3>{{ t('landing.free') }}</h3><p>{{ t('landing.freeText', { daily: sheetsPerDay(config.free_daily ?? 1) }) }}</p></div>
+      <div class="card"><h3>{{ t('landing.free') }}</h3><p>{{ t('landing.freeText', { daily: sheetsPerDay(config.free_daily) }) }}</p></div>
       <div class="card"><h3>{{ t('landing.premium') }}</h3>
         <p v-if="texts" class="tier-price">{{ t('landing.premiumPrice', { year: texts.year, month: texts.month }) }}</p>
         <p>{{ t('landing.premiumText') }}</p></div>

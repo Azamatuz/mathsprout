@@ -22,9 +22,9 @@ def test_receipt_content(parent, settings):
     msg = bundle_receipt(parent, get_bundle("sk-grade-7"), cents=1499, currency="CAD",
                          when=datetime(2026, 12, 15, tzinfo=timezone.utc))
     body = msg.body
-    assert msg.to == [parent.email]
+    assert msg.to == [parent.email] and msg.reply_to == [settings.SUPPORT_EMAIL]
     assert msg.subject == "Your Prairie Sums receipt: Saskatchewan Grade 7 Pack"
-    assert "CA$14.99 (one time)" in body and "December 15, 2026" in body and "10 worksheets" in body
+    assert "CA$14.99 (one time)" in body and "December 15, 2026" in body and "9 worksheets" in body
     # no child data, no HTML (so no tracking pixel), one link: the login-protected library
     assert "Robin" not in body and "Grade 7" not in body.replace("Saskatchewan Grade 7 Pack", "")
     assert msg.content_subtype == "plain" and "<" not in body

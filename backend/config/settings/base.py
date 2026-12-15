@@ -86,7 +86,7 @@ REST_FRAMEWORK = {
     "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "0")) or None,
 }
 
-# --- MathSprout settings -------------------------------------------------------
+# --- Prairie Sums settings -------------------------------------------------------
 # Problem counts a worksheet may have. Practice sheets are always 12;
 # printable sheets may use the larger counts (premium-only from phase 3).
 WORKSHEET_DEFAULT_PROBLEMS = 12
@@ -123,10 +123,10 @@ PIN_MAX_ATTEMPTS = 5
 PIN_LOCKOUT_SECONDS = 300
 
 # Public address of the site (password-reset links, sitemap, printed footers).
-SITE_NAME = "MathSprout"
+SITE_NAME = "Prairie Sums"   # the brand: change it here (backend) and BRAND in frontend/src/strings.js
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:5173").rstrip("/")
 FRONTEND_URL = SITE_URL
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "MathSprout <no-reply@mathsprout.example>")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Prairie Sums <no-reply@prairiesums.example>")
 
 # Built Vue app, served by Django/WhiteNoise in production.
 FRONTEND_DIST = Path(os.environ.get("FRONTEND_DIST", BASE_DIR.parent / "frontend" / "dist"))

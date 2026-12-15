@@ -2,6 +2,10 @@
 # Fixed-size instances (no autoscaling), so a traffic spike makes the site
 # slower, never the bill bigger. Plan ids were renamed by Render in 2026:
 # check render.com/docs/blueprint-spec and adjust `plan:` if the deploy complains.
+#
+# The app is called Prairie Sums. The resource ids below (mathsprout, mathsprout-db, ...)
+# keep the old name ON PURPOSE: in a Blueprint a new name means a NEW service and a NEW,
+# EMPTY database. Rename what people see in the Render dashboard instead (Settings > Name).
 
 databases:
   - name: mathsprout-db
@@ -39,11 +43,11 @@ envVarGroups:
     envVars:
       - key: SECRET_KEY
         generateValue: true
-      - key: SITE_URL                 # e.g. https://mathsprout.com (no trailing slash)
+      - key: SITE_URL                 # e.g. https://prairiesums.ca (no trailing slash)
         sync: false
-      - key: ALLOWED_HOSTS            # e.g. mathsprout.com,www.mathsprout.com,mathsprout.onrender.com
+      - key: ALLOWED_HOSTS            # e.g. prairiesums.ca,www.prairiesums.ca,<service>.onrender.com
         sync: false
-      - key: CSRF_TRUSTED_ORIGINS     # e.g. https://mathsprout.com,https://www.mathsprout.com
+      - key: CSRF_TRUSTED_ORIGINS     # e.g. https://prairiesums.ca,https://www.prairiesums.ca
         sync: false
       - key: NUM_PROXIES              # 1 = Render only; 2 = Cloudflare in front of Render
         value: "1"

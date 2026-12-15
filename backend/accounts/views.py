@@ -183,7 +183,7 @@ def password_reset(request):
         token = default_token_generator.make_token(user)
         link = f"{settings.FRONTEND_URL}/reset/{uid}/{token}"
         send_mail(
-            "Reset your MathSprout password",
+            f"Reset your {settings.SITE_NAME} password",
             f"Hi,\n\nTo choose a new password, open this link:\n{link}\n\n"
             "If you didn't ask for this, you can ignore this email.\n",
             None,

@@ -132,7 +132,7 @@ async function setCancel(cancel) {
     <template v-else>
       <p class="muted">{{ t('plan.upgradeText') }}</p>
       <p v-if="texts?.founding" class="notice small">
-        🌱 {{ t('plan.founding', { price: texts.founding.year, n: texts.founding.spotsLeft }) }}
+        🌾 {{ t('plan.founding', { price: texts.founding.year, n: texts.founding.spotsLeft }) }}
       </p>
       <div v-if="auth.user.billing_enabled && texts" class="form-actions">
         <button type="button" class="btn primary small" :disabled="busy" @click="go(() => api.checkout('year'))">

@@ -15,7 +15,7 @@ from django.core import signing
 from .models import Worksheet
 from .worksheets import GENERATOR_VERSION
 
-SALT = "mathsprout.demo-worksheet"
+SALT = "prairiesums.demo-worksheet"
 
 
 def make_token(*, skill_id, seed, country, mode=Worksheet.Mode.PRACTICE, num=12,

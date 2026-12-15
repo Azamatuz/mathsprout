@@ -89,3 +89,18 @@ def test_pages_still_render_without_a_build(web, settings, tmp_path):
     settings.FRONTEND_DIST = tmp_path
     r = web.get("/free-math-worksheets/")
     assert r.status_code == 200 and b'rel="stylesheet"' not in r.content
+
+
+def test_public_pages_carry_the_new_name_and_logo(web):
+    """Renamed from MathSprout (another app already had the name): new name, wheat logo."""
+    html = web.get("/free-math-worksheets/").content.decode()
+    assert "Prairie Sums" in html and 'href="/logo.svg"' in html and 'src="/logo.svg"' in html
+    assert "sprout" not in html.lower() and "🌱" not in html
+
+
+def test_password_reset_email_uses_the_brand(client):
+    from django.core import mail
+    from accounts.models import User
+    User.objects.create_user("p@example.com", "long-enough-pass")
+    client.post("/api/auth/password-reset", {"email": "p@example.com"}, content_type="application/json")
+    assert mail.outbox and mail.outbox[0].subject == "Reset your Prairie Sums password"

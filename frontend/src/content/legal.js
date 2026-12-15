@@ -2,13 +2,16 @@
 // (COPPA in the US, PIPEDA and provincial laws in Canada). Kept here, next to
 // strings.js, so a French version can be added the same way.
 
-export const UPDATED = '2026-11-28'
+import { BRAND, SUPPORT_EMAIL } from '../strings.js'
+
+export const UPDATED = '2026-12-15'
+const PRIVACY_EMAIL = 'privacy@prairiesums.example' // TODO: real address
 
 export const privacy = [
   {
     h: 'The short version',
     p: [
-      'MathSprout is built to collect as little as possible. Children never create accounts, never type an email or a password, and are known to us only by a nickname chosen by their parent.',
+      `${BRAND} is built to collect as little as possible. Children never create accounts, never type an email or a password, and are known to us only by a nickname chosen by their parent.`,
       'We have no ads, no third-party trackers and no analytics cookies. We never sell or share personal information.',
     ],
   },
@@ -25,7 +28,7 @@ export const privacy = [
   {
     h: 'Teachers',
     p: [
-      'Teacher accounts only print worksheets. Teachers do not enter student names or any other student information, and we do not store any. Printed sheets show a small MathSprout footer with our web address.',
+      `Teacher accounts only print worksheets. Teachers do not enter student names or any other student information, and we do not store any. Printed sheets show a small ${BRAND} footer with our web address.`,
     ],
   },
   {
@@ -49,15 +52,15 @@ export const privacy = [
   },
   {
     h: 'Contact',
-    p: ['Questions about privacy: privacy@mathsprout.example (TODO: real address).'],
+    p: [`Questions about privacy: ${PRIVACY_EMAIL}.`],
   },
 ]
 
 export const terms = [
   {
-    h: 'Using MathSprout',
+    h: `Using ${BRAND}`,
     p: [
-      'MathSprout provides math practice worksheets for children from kindergarten to grade 8. Accounts are for adults: parents or guardians, and teachers. Children use the app through their parent’s account.',
+      `${BRAND} provides math practice worksheets for children from kindergarten to grade 8. Accounts are for adults: parents or guardians, and teachers. Children use the app through their parent’s account.`,
       'Keep your password private. If you set a parent PIN, it is a convenience lock for your children, not a security feature.',
     ],
   },
@@ -65,7 +68,7 @@ export const terms = [
     h: 'Free plan, Premium and teacher accounts',
     p: [
       'The free plan has limits described on the pricing page. Premium is a subscription billed monthly or yearly through Stripe; you can cancel at any time and keep Premium until the end of the period you paid for.',
-      'Refunds: if you cancel a yearly plan early, you can ask for a prorated refund of the unused days (the amount you paid × days left ÷ days in the year), in the currency you paid, by writing to support@mathsprout.example (TODO: real address). Monthly plans are not refunded; Premium continues until the end of the month you paid for. This does not limit any refund rights you have under the law where you live.',
+      `Refunds: if you cancel a yearly plan early, you can ask for a prorated refund of the unused days (the amount you paid × days left ÷ days in the year), in the currency you paid, by writing to ${SUPPORT_EMAIL}. Monthly plans are not refunded; Premium continues until the end of the month you paid for. This does not limit any refund rights you have under the law where you live.`,
       'Teacher accounts are free and include printing features. Printed sheets carry our name and web address. Teacher accounts must not be used to store information about students.',
     ],
   },

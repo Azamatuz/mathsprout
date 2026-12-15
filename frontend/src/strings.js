@@ -1,8 +1,13 @@
 // Every UI string lives here so a French UI can be added later by adding a
 // second dictionary. Use t('key.path', { name: 'value' }) in components.
 
+// The brand. Renaming the app = change this, SITE_NAME in backend/config/settings/base.py,
+// the <title> in index.html, and frontend/public/logo.svg (the logo).
+export const BRAND = 'Prairie Sums'
+export const SUPPORT_EMAIL = 'support@prairiesums.example' // TODO: real address
+
 const en = {
-  app: { name: 'MathSprout', tagline: 'Math practice that grows with your kid.', loading: 'Loading…' },
+  app: { name: BRAND, tagline: 'Math practice that grows with your kid.', loading: 'Loading…' },
   nav: {
     home: 'Home',
     practice: 'Practice',
@@ -142,7 +147,7 @@ const en = {
     how2Text: 'Give a sheet above or below grade level: you can hide the grade on the paper.',
     how3Title: 'Answer keys included',
     how3Text: 'Every sheet can print with an answer key page, and 20 or 30 problems if you like.',
-    brand: 'Because teacher accounts are free, every printed sheet carries a small MathSprout footer with our web address.',
+    brand: `Because teacher accounts are free, every printed sheet carries a small ${BRAND} footer with our web address.`,
     home: 'Families who want to practise at home can create their own parent account; that’s between them and us, never through your class.',
     cta: 'Create a free teacher account',
   },
@@ -154,7 +159,7 @@ const en = {
     letter: 'Print a letter for families',
     letterText: 'A one-page note inviting families to practise at home with their own free account.',
     brandTitle: 'About the footer on your printouts',
-    brand: 'Teacher accounts are free, so every printed sheet shows a small MathSprout footer with our web address. Thank you for helping families find us!',
+    brand: `Teacher accounts are free, so every printed sheet shows a small ${BRAND} footer with our web address. Thank you for helping families find us!`,
     privacyTitle: 'Student privacy',
     privacy: 'We never ask for student information. Please don’t write student names into the app; just print and hand out.',
   },
@@ -202,7 +207,7 @@ const en = {
     cancelYes: 'Yes, cancel',
     cancelNo: 'Keep Premium',
     cancelled: 'Cancelled. We’ve emailed you a confirmation.',
-    refundYearly: 'On a yearly plan and want a refund of the unused days? Write to support@mathsprout.example and we’ll refund them in the currency you paid.',
+    refundYearly: `On a yearly plan and want a refund of the unused days? Write to ${SUPPORT_EMAIL} and we’ll refund them in the currency you paid.`,
     history: 'Payment history',
     receipt: 'Receipt',
     noPayments: 'No payments yet.',
@@ -440,7 +445,7 @@ const en = {
     keyLocked: 'Open the parent area to print answer keys.',
     keyPremium: 'Answer keys are part of Premium (free for teachers).',
     countLocked: '20 and 30 problems: Premium, free for teachers',
-    brandNote: 'Printed sheets show a small MathSprout footer with our web address.',
+    brandNote: `Printed sheets show a small ${BRAND} footer with our web address.`,
     make: 'Make worksheet',
     print: 'Print this sheet',
     another: 'Make another',

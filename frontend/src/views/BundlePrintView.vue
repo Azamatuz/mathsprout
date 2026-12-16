@@ -8,9 +8,12 @@ import { api } from '../api.js'
 import ProblemCard from '../components/ProblemCard.vue'
 import SheetFooter from '../components/SheetFooter.vue'
 import SheetHeader from '../components/SheetHeader.vue'
+import { usePrefs } from '../stores/prefs.js'
 import { errorText, t } from '../strings.js'
+import { anyStrand, outcomeFor } from '../utils/outcomes.js'
 
 const route = useRoute()
+const prefs = usePrefs()
 const data = ref(null)
 const error = ref('')
 const wantKey = computed(() => route.query.key === '1')
@@ -26,10 +29,20 @@ async function load() {
 }
 watch(() => [route.params.id, wantKey.value], load, { immediate: true })
 
-// In the Saskatchewan Grade 7 pack every sheet is Grade 7 work (some skills start in
-// earlier grades, e.g. decimals), so the header says the pack's grade.
+// In the Grade 7 pack every sheet is Grade 7 work (some skills start in earlier
+// grades, e.g. decimals), so the header says the pack's grade.
+const outcomePack = computed(() => !!data.value?.outcome_provinces?.length)
 function headerSkill(s) {
-  return data.value?.sk_aligned ? { ...s.skill, grade: data.value.grades } : s.skill
+  return outcomePack.value ? { ...s.skill, grade: data.value.grades } : s.skill
+}
+
+// "Grade 7 · Shape and Space", plus " · Saskatchewan SS7.1" only for a province we've checked.
+function outcomeLine(s) {
+  const strand = anyStrand(s.skill)
+  if (!outcomePack.value || !strand) return ''
+  const base = prefs.showGradeOnPrint ? t('outcome.sheetLine', { grade: data.value.grades, strand }) : strand
+  const lab = outcomeFor(s.skill, prefs.current, prefs.province)
+  return lab ? base + t('outcome.sheetCode', { provName: t(`province.names.${prefs.province}`), code: lab.code }) : base
 }
 
 function print() {
@@ -59,8 +72,8 @@ function print() {
 
     <template v-if="!wantKey">
       <div v-for="s in data.sheets" :key="s.number" class="paper bundle-page">
-        <SheetHeader :skill="headerSkill(s)" on-screen />
-        <p v-if="s.skill.sk" class="sk-line">{{ t('sk.sheetLine', s.skill.sk) }}</p>
+        <SheetHeader :skill="headerSkill(s)" on-screen :show-grade="prefs.showGradeOnPrint" />
+        <p v-if="outcomeLine(s)" class="outcome-line">{{ outcomeLine(s) }}</p>
         <div class="problem-grid paper-grid">
           <ProblemCard v-for="p in s.problems" :key="p.index" :problem="p" mode="print" />
         </div>
@@ -69,8 +82,8 @@ function print() {
     </template>
     <template v-else>
       <div v-for="s in data.sheets" :key="s.number" class="paper bundle-page">
-        <SheetHeader :skill="headerSkill(s)" on-screen answer-key />
-        <p v-if="s.skill.sk" class="sk-line">{{ t('sk.sheetLine', s.skill.sk) }}</p>
+        <SheetHeader :skill="headerSkill(s)" on-screen answer-key :show-grade="prefs.showGradeOnPrint" />
+        <p v-if="outcomeLine(s)" class="outcome-line">{{ outcomeLine(s) }}</p>
         <div class="problem-grid paper-grid">
           <ProblemCard
             v-for="p in s.problems" :key="p.index"

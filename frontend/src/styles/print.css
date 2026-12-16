@@ -7,6 +7,8 @@
   html { font-size: 12pt; }
   body { background: #fff; color: #000; }
   * { color: #000 !important; box-shadow: none !important; text-shadow: none !important; }
+  /* The logo is an <img>, so the rule above doesn't recolour it and nothing here hides it:
+     it prints in colour, or as clear grey shapes (white plus on a dark centre) in black and white. */
 
   .no-print, .site-header, .skip-link, button, .hint, .verdict { display: none !important; }
   .print-only { display: initial; }

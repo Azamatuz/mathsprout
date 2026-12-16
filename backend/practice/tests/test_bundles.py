@@ -78,15 +78,24 @@ def test_bundles_use_real_skills_and_no_0x1x_flood():
     assert easy <= len(facts) // 4, facts
 
 
-def test_sk_grade_7_pack_labels_every_sheet_with_a_saskatchewan_outcome(parent_client, parent):
+def test_grade_7_pack_labels_every_sheet_with_a_saskatchewan_outcome(parent_client, parent):
     premium(parent)
     data = parent_client.get("/api/bundles/sk-grade-7").json()
-    labels = [s["skill"]["sk"] for s in data["sheets"]]
-    assert all(labels), "every sheet of the SK pack has an outcome code"
+    assert data["outcome_provinces"] == ["SK"]
+    labels = [s["skill"]["outcomes"].get("SK") for s in data["sheets"]]
+    assert all(labels), "every sheet of the Grade 7 pack has a Saskatchewan outcome code"
     assert {lab["strand"] for lab in labels} == {"Number", "Patterns and Relations",
                                                   "Shape and Space", "Statistics and Probability"}
     listed = {b["id"]: b for b in parent_client.get("/api/bundles").json()["bundles"]}
-    assert listed["sk-grade-7"]["sk_aligned"] and not listed["times-tables"]["sk_aligned"]
+    assert listed["sk-grade-7"]["outcome_provinces"] == ["SK"]
+    assert listed["times-tables"]["outcome_provinces"] == []
+    assert "sk_aligned" not in listed["sk-grade-7"]
+
+
+def test_grade_7_pack_keeps_its_id_and_has_a_province_neutral_title():
+    from practice import bundles
+    b = bundles.get_bundle("sk-grade-7")
+    assert b is not None and b.title == "Grade 7 Pack"
 
 
 def test_one_time_prices_are_hidden_until_sales_are_switched_on(parent_client, settings):

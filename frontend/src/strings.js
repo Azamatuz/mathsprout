@@ -3,8 +3,8 @@
 
 // The brand. Renaming the app = change this, SITE_NAME in backend/config/settings/base.py,
 // the <title> in index.html, and frontend/public/logo.svg (the logo).
-export const BRAND = 'Prairie Sums'
-export const SUPPORT_EMAIL = 'support@prairiesums.example' // TODO: real address
+export const BRAND = 'Sumflower'
+export const SUPPORT_EMAIL = 'support@sumflower.example' // TODO: real address
 
 const en = {
   app: { name: BRAND, tagline: 'Math practice that grows with your kid.', loading: 'Loading…' },
@@ -23,6 +23,16 @@ const en = {
     teacher: 'Teacher area',
   },
   country: { US: 'United States', CA: 'Canada' },
+  province: {
+    label: 'Your province (optional)',
+    none: 'Not set',
+    note: 'We show official outcome codes only for provinces we’ve checked. Right now that’s Saskatchewan.',
+    names: {
+      AB: 'Alberta', BC: 'British Columbia', MB: 'Manitoba', NB: 'New Brunswick',
+      NL: 'Newfoundland and Labrador', NS: 'Nova Scotia', NT: 'Northwest Territories', NU: 'Nunavut',
+      ON: 'Ontario', PE: 'Prince Edward Island', QC: 'Quebec', SK: 'Saskatchewan', YT: 'Yukon',
+    },
+  },
   money: { USD: 'US${amount}', CAD: 'CA${amount}' },
   price: {
     perMonth: '{price}/month',
@@ -336,7 +346,7 @@ const en = {
     sheetsOnly: '{n} worksheets. The answer key prints separately.',
     keyOnly: 'Answer key only. Keep it for the grown-up!',
     pdfHint: 'Tip: to keep a PDF, choose “Save as PDF” in the print dialog.',
-    skAligned: 'Aligned to Saskatchewan Mathematics 7, all four strands. Not an official Ministry of Education resource.',
+    outcomeNote: 'Practises Grade 7 topics shared by Saskatchewan, Manitoba, Alberta and the territories: Number, Patterns and Relations, Shape and Space, and Statistics and Probability. Pick Saskatchewan as your province to see its outcome codes. Not an official Ministry of Education resource.',
     oneTime: 'Or buy this pack on its own: {price}, one time.',
     items: {
       'times-tables': {
@@ -348,8 +358,8 @@ const en = {
         text: 'Equivalent fractions to dividing fractions, decimal operations, and percents.',
       },
       'sk-grade-7': {
-        title: 'Saskatchewan Grade 7 Pack',
-        text: 'One sheet per outcome: decimals, fractions as decimals, percents, adding fractions, integers, tables of values, equations, circles, and mean, median, mode and range.',
+        title: 'Grade 7 Pack',
+        text: 'Nine sheets: adding and subtracting decimals, multiplying decimals, fractions as decimals, percents, adding fractions, integers, tables of values, circles, and mean, median, mode and range.',
       },
     },
   },
@@ -357,12 +367,14 @@ const en = {
     title: 'Made by people, for kids',
     noAi: 'No AI. No chatbot. No AI tutor giving answers. Your child does the thinking.',
     noAds: 'No ads. No tracking. Kids only ever use a nickname.',
-    human: 'Human-designed practice for kindergarten to grade 8. Grade 7 is aligned to Saskatchewan math: Number, Patterns and Relations, Shape and Space, Statistics and Probability.',
+    human: 'Human-designed practice for kindergarten to grade 8, sorted by grade and topic. The topics follow what Canadian classrooms teach, though a topic can come a grade earlier or later in your province.',
   },
-  sk: {
-    tag: 'SK {code}',
-    title: 'Saskatchewan Grade 7 outcome {code} ({strand}): {outcome}',
-    sheetLine: 'Saskatchewan Grade 7 · {strand} · {code}',
+  // Official outcome codes, shown only for a province we've checked (backend practice/curriculum.py).
+  outcome: {
+    tag: '{prov} {code}',
+    title: '{provName} Grade 7 outcome {code} ({strand}): {outcome}',
+    sheetLine: 'Grade {grade} · {strand}',
+    sheetCode: ' · {provName} {code}',
   },
   limits: {
     perDayOne: '1 worksheet a day',

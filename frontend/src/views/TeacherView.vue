@@ -3,6 +3,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '../api.js'
+import ProvincePicker from '../components/ProvincePicker.vue'
 import { useAuth } from '../stores/auth.js'
 import { errorText, t } from '../strings.js'
 
@@ -98,6 +99,7 @@ async function logout() {
           </label>
           <button type="submit" class="btn ghost small">{{ t('child.save') }}</button>
         </form>
+        <ProvincePicker v-if="country === 'CA'" />
       </div>
       <div class="card">
         <h3>{{ t('deleteAccount.title') }}</h3>

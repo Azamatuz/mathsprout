@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api.js'
 import ChildForm from '../components/ChildForm.vue'
 import PlanCard from '../components/PlanCard.vue'
+import ProvincePicker from '../components/ProvincePicker.vue'
 import { useAuth } from '../stores/auth.js'
 import { errorText, gradeName, t } from '../strings.js'
 
@@ -217,6 +218,7 @@ async function logout() {
           </label>
           <button type="submit" class="btn ghost small">{{ t('child.save') }}</button>
         </form>
+        <ProvincePicker v-if="country === 'CA'" />
       </div>
       <div class="card">
         <h3>🔒 {{ t('parent.pinTitle') }}</h3>

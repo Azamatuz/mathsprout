@@ -1,21 +1,30 @@
-/* Prairie Sums screen styles. Bright colours are for backgrounds and accents;
+/* Sumflower screen styles. Bright colours are for backgrounds and accents;
    text stays dark (--ink) for WCAG AA contrast. */
 
 :root {
-  --sun: #ffc93c;
+  /* Sumflower palette. Text pairs pass WCAG AA (4.5:1), checked in contrast.test.js.
+     Never white text on --sun or --sun-deep: use --ink there. White text is fine on
+     --leaf, --sky, --wrong and --seed. */
+  --sun: #FFC727;        /* sunflower: petals, main button (ink text) */
+  --sun-deep: #F2A900;   /* back petals, button shadow, pressed/chosen borders */
+  --seed: #5A3A1E;       /* logo centre, headings */
+  --leaf: #2E7D4F;       /* correct answers, success */
+  --right: #2E7D4F;
+  --sky: #2F6FC4;        /* links, focus rings, progress */
+  --wrong: #B4432A;      /* rust: try again, errors */
+  --paper: #FFF8E7;      /* cream page background */
+  --ink: #1F2430;        /* body text */
+  --ink-soft: #5B6170;
+  --line: #E5DFD0;
+  /* Child avatar colours: chosen by name and saved in the database (sun, coral, sky,
+     leaf, grape, teal, orange, pink), only ever used as tints and borders, never behind text. */
   --coral: #ff6b6b;
-  --sky: #4d96ff;
-  --leaf: #6bcb77;
   --grape: #9b5de5;
   --teal: #2ec4b6;
   --orange: #ff9f45;
   --pink: #f15bb5;
-  --ink: #1f2937;
-  --ink-soft: #4b5563;
-  --paper: #fffdf7;
-  --line: #e5e1d8;
-  --right: #1f8a3b;
-  --wrong: #c62828;
+  /* No dark mode yet. Planned values: background #1E1B16, text #FFF8E7, green #5BB585,
+     sky #7FB0F0, rust #F08A6C (check each pair with contrast.test.js before shipping). */
   --radius: 16px;
   --font: 'Nunito Variable';
   color-scheme: light;
@@ -34,10 +43,11 @@ body {
 }
 
 h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5rem; }
+h1, h2 { color: var(--seed); }
 h1 { font-size: 2rem; }
 h2 { font-size: 1.4rem; margin-top: 2rem; }
 p { margin: 0 0 1rem; }
-a { color: #1d4ed8; }
+a { color: var(--sky); }
 
 :focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
 
@@ -81,8 +91,8 @@ a { color: #1d4ed8; }
   min-height: 48px; padding: 0.5rem 1.25rem; border-radius: 999px; border: 3px solid transparent;
   font: inherit; font-weight: 800; color: var(--ink); text-decoration: none; cursor: pointer;
 }
-.btn.primary { background: var(--sun); box-shadow: 0 4px 0 #d9a520; }
-.btn.primary:active { transform: translateY(2px); box-shadow: 0 2px 0 #d9a520; }
+.btn.primary { background: var(--sun); box-shadow: 0 4px 0 var(--sun-deep); }
+.btn.primary:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--sun-deep); }
 .btn.ghost { background: #fff; border-color: var(--line); }
 .btn.small { min-height: 40px; padding: 0.3rem 0.9rem; font-size: 0.9rem; }
 .btn.big { font-size: 1.3rem; min-height: 60px; padding: 0.6rem 2rem; }
@@ -157,7 +167,7 @@ a { color: #1d4ed8; }
   border: 3px solid var(--line); min-height: 140px; display: flex; flex-direction: column; justify-content: center;
 }
 .problem.right { border-color: var(--leaf); background: #f1fbf2; }
-.problem.wrong { border-color: var(--coral); background: #fff4f4; }
+.problem.wrong { border-color: var(--wrong); background: #fff4f4; }
 .problem-num {
   position: absolute; left: 0.7rem; top: 0.7rem; width: 1.7rem; height: 1.7rem; display: grid; place-items: center;
   border-radius: 50%; background: var(--paper); border: 2px solid var(--line); font-size: 0.85rem; font-weight: 800;
@@ -197,7 +207,7 @@ a { color: #1d4ed8; }
   min-width: 48px; min-height: 52px; border-radius: 14px; border: 3px solid #b8b2a6; background: var(--paper);
   font: inherit; font-size: 1.5rem; font-weight: 900; color: var(--ink); cursor: pointer;
 }
-.choice[aria-pressed='true'] { background: var(--sun); border-color: #d9a520; }
+.choice[aria-pressed='true'] { background: var(--sun); border-color: var(--sun-deep); }
 
 /* < = > dropdown */
 .compare-select {
@@ -206,7 +216,7 @@ a { color: #1d4ed8; }
   background: var(--paper); border: 3px solid #b8b2a6; border-radius: 14px;
 }
 .compare-select:focus { border-color: var(--sky); outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--sky) 30%, transparent); }
-.compare-select.chosen { background: var(--sun); border-color: #d9a520; }
+.compare-select.chosen { background: var(--sun); border-color: var(--sun-deep); }
 
 /* $ [0.00] cash-register money box */
 .money-input { display: inline-flex; align-items: center; gap: 0.25rem; }
@@ -296,7 +306,7 @@ a { color: #1d4ed8; }
 .field select { font: inherit; font-weight: 600; min-height: 48px; padding: 0.3rem 0.6rem; border: 3px solid var(--line); border-radius: 12px; background: #fff; }
 .segmented { display: inline-flex; gap: 0.5rem; }
 .segmented label { min-width: 64px; min-height: 48px; display: grid; place-items: center; border: 3px solid var(--line); border-radius: 12px; cursor: pointer; }
-.segmented label.on { background: var(--sun); border-color: #d9a520; }
+.segmented label.on { background: var(--sun); border-color: var(--sun-deep); }
 .segmented input { position: absolute; opacity: 0; }
 .segmented label:focus-within { outline: 3px solid var(--sky); }
 .check { display: flex; gap: 0.5rem; align-items: center; font-weight: 700; }

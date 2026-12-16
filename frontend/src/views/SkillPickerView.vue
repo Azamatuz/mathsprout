@@ -6,6 +6,7 @@ import { useAuth } from '../stores/auth.js'
 import { usePrefs } from '../stores/prefs.js'
 import { errorText, gradeName, t } from '../strings.js'
 import { strandStyle } from '../utils/strands.js'
+import { outcomeFor } from '../utils/outcomes.js'
 import LimitNotice from '../components/LimitNotice.vue'
 
 const route = useRoute()
@@ -37,6 +38,9 @@ async function load() {
   }
 }
 watch([grade, () => prefs.current], load, { immediate: true })
+
+// A province's code only for Canadian families who picked a province we've checked.
+const outcome = (skill) => outcomeFor(skill, prefs.current, prefs.province)
 
 async function loadStars() {
   stars.value = {}
@@ -90,9 +94,9 @@ async function start(skill) {
         <button type="button" class="skill-button" :disabled="!!creating" @click="start(skill)">
           <span class="skill-title">{{ skill.title }}
             <span
-              v-if="skill.sk && prefs.current === 'CA'" class="tag sk-tag"
-              :title="t('sk.title', skill.sk)"
-            >{{ t('sk.tag', skill.sk) }}</span>
+              v-if="outcome(skill)" class="tag outcome-tag"
+              :title="t('outcome.title', { ...outcome(skill), provName: t(`province.names.${prefs.province}`) })"
+            >{{ t('outcome.tag', { ...outcome(skill), prov: prefs.province }) }}</span>
           </span>
           <span class="skill-desc">{{ creating === skill.id ? t('skills.loading') : skill.description }}</span>
           <span v-if="child" class="skill-stars" :aria-label="`${stars[skill.id] || 0} of 3 stars`">

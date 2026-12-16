@@ -25,6 +25,9 @@ export const usePrefs = defineStore('prefs', {
     // Teachers often give a sheet above or below a child's grade, so the grade
     // label on printables can be turned off (remembered on this device).
     showGradeOnPrint: load('ms.showGradeOnPrint', true),
+    // Canadian province ('' = not set), only on this device. Used to show a province's
+    // official outcome codes where we've checked them (practice/curriculum.py).
+    province: load('ms.province', ''),
   }),
   getters: {
     current() {
@@ -43,6 +46,10 @@ export const usePrefs = defineStore('prefs', {
     setShowGradeOnPrint(value) {
       this.showGradeOnPrint = !!value
       localStorage.setItem('ms.showGradeOnPrint', JSON.stringify(this.showGradeOnPrint))
+    },
+    setProvince(value) {
+      this.province = value || ''
+      localStorage.setItem('ms.province', JSON.stringify(this.province))
     },
     toggleTimer() {
       this.hideTimer = !this.hideTimer

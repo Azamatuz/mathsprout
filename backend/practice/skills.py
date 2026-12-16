@@ -13,7 +13,7 @@ from typing import Callable
 from .generators import (addition, algebra, clocks, comparing, counting, decimals, division,
                          fractions, geometry, integers, money, multiplication, place_value,
                          grade7, ratios, subtraction, versioning)
-from .curriculum import sk_label
+from .curriculum import outcomes_for
 from .problem import Problem
 
 GRADES = ["K", "1", "2", "3", "4", "5", "6", "7", "8"]
@@ -42,7 +42,7 @@ class Skill:
             "title": self.title, "description": self.description,
             "answer_type": self.answer_type, "layout": self.layout,
             "countries": list(self.countries),
-            "sk": sk_label(self.id),     # Saskatchewan Grade 7 outcome, or None
+            "outcomes": outcomes_for(self.id),   # {"SK": {code, strand, outcome}} or {}
         }
 
 
@@ -199,7 +199,8 @@ _G7 = [
       "e.g. increase 80 by 25%.", "decimal", ratios.percent_change),
     S("g7.rational.ops", "7", "Rational numbers", "Fractions and decimals with negatives",
       "All four operations.", "expression_value", integers.rational_ops),
-    # Added in generator v3 for the Saskatchewan Grade 7 outcomes (practice/curriculum.py).
+    # Added in generator v3 for Grade 7 topics (circles, tables of values, statistics...);
+    # Saskatchewan outcome codes for them are in practice/curriculum.py.
     S("g7.frac.to.dec", "7", "Fractions", "Fractions as decimals",
       "e.g. 3/8 = 0.375 and 2 3/4 = 2.75.", "decimal", grade7.fraction_to_decimal, since=3),
     S("g7.linear.table", "7", "Patterns & relations", "Tables of values",

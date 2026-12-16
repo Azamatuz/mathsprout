@@ -92,7 +92,7 @@
 .chart-grid line { stroke: #ece8df; stroke-width: 1; }
 .chart-grid text, .chart-axis { font-size: 11px; fill: var(--ink-soft); font-family: var(--font); }
 .chart-baseline { stroke: #b8b2a6; stroke-width: 1; }
-.chart-bar { fill: #2f6fd6; transition: opacity 0.15s; } /* 3:1+ against white (validated) */
+.chart-bar { fill: var(--sky); transition: opacity 0.15s; } /* 3:1+ against white (contrast.test.js) */
 .chart-bar.dim { opacity: 0.45; }
 .chart-hit { fill: transparent; outline: none; }
 .chart-hit:focus-visible { stroke: var(--sky); stroke-width: 2; }
@@ -108,7 +108,7 @@
 .data-table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .data-table tr:last-child td { border-bottom: 0; }
 .mini-star { color: #ddd6c8; }
-.mini-star.on { color: #d9a520; }
+.mini-star.on { color: var(--sun-deep); }
 .recent-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
 .recent-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.7rem 1rem; }
 .recent-score { font-weight: 800; }

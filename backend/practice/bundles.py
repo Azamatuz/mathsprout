@@ -47,7 +47,8 @@ class Bundle:
     sheets: tuple[str, ...]          # one skill id per sheet, in order
     free: bool = False               # the free sample every account gets
     generator_version: int = 2       # fixed, so the bundle never changes
-    sk_aligned: bool = False         # every sheet carries a Saskatchewan Grade 7 outcome
+    # Provinces whose official outcome code every sheet carries (see practice/curriculum.py).
+    outcome_provinces: tuple[str, ...] = ()
 
     def seed(self, index: int) -> int:
         """A fixed six-digit seed per sheet."""
@@ -63,10 +64,11 @@ BUNDLES = (
         "g4.frac.equivalent", "g4.frac.addsub.like", "g5.frac.addsub.unlike", "g5.frac.times.whole",
         "g5.dec.addsub", "g5.dec.mul", "g6.frac.divide", "g6.percent.of", "g7.percent.change",
     )),
-    # One sheet per Saskatchewan Mathematics 7 outcome we cover, in strand order:
-    # Number, Patterns and Relations, Shape and Space, Statistics and Probability
-    # (codes in practice/curriculum.py). Replaces an unreleased US-style "grade-7" pack.
-    Bundle("sk-grade-7", "Saskatchewan Grade 7 Pack", "7", generator_version=3, sk_aligned=True, sheets=(
+    # Grade 7 topics shared by the WNCP provinces (SK, MB, AB, the territories), one sheet
+    # per Saskatchewan Mathematics 7 outcome we cover, in strand order: Number, Patterns
+    # and Relations, Shape and Space, Statistics and Probability (codes in
+    # practice/curriculum.py). The id keeps "sk-" because it's stored (sheet codes, prices).
+    Bundle("sk-grade-7", "Grade 7 Pack", "7", generator_version=3, outcome_provinces=("SK",), sheets=(
         "g5.dec.addsub", "g5.dec.mul", "g7.frac.to.dec", "g6.percent.of",
         "g5.frac.addsub.unlike", "g7.int.addsub",
         "g7.linear.table",

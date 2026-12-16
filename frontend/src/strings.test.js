@@ -28,11 +28,21 @@ describe('bundle texts', () => {
   })
 })
 
-describe('Saskatchewan labels', () => {
-  it('names the code and strand, and never claims endorsement', () => {
-    expect(t('sk.tag', { code: 'N7.6' })).toBe('SK N7.6')
-    expect(t('sk.sheetLine', { code: 'SS7.1', strand: 'Shape and Space' })).toBe('Saskatchewan Grade 7 · Shape and Space · SS7.1')
-    expect(t('bundles.skAligned')).toContain('Not an official')
-    expect(t('trust.human')).not.toMatch(/approved|endorsed|official/i)
+describe('province outcome labels', () => {
+  it('names the province, code and strand, and never claims endorsement', () => {
+    expect(t('outcome.tag', { prov: 'SK', code: 'N7.6' })).toBe('SK N7.6')
+    expect(t('outcome.sheetLine', { grade: '7', strand: 'Shape and Space' })).toBe('Grade 7 · Shape and Space')
+    expect(t('outcome.sheetCode', { provName: t('province.names.SK'), code: 'SS7.1' })).toBe(' · Saskatchewan SS7.1')
+    expect(t('bundles.outcomeNote')).toContain('Not an official')
+    expect(t('trust.human')).not.toMatch(/approved|endorsed|official|saskatchewan|aligned/i)
+  })
+  it('has a name for every province and territory', () => {
+    for (const p of ['AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'NT', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT']) {
+      expect(t(`province.names.${p}`)).not.toContain('province.names')
+    }
+  })
+  it('describes only the sheets that are in the Grade 7 pack', () => {
+    expect(t('bundles.items.sk-grade-7.title')).toBe('Grade 7 Pack')
+    expect(t('bundles.items.sk-grade-7.text')).not.toMatch(/equation/i)
   })
 })

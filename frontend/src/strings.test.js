@@ -15,6 +15,7 @@ describe('free-plan wording follows the server number', () => {
   it('keeps the no-AI and no-ads promise in plain words', () => {
     expect(t('trust.noAi')).toMatch(/^No AI\./)
     expect(t('trust.noAds')).toMatch(/^No ads\. No tracking\./)
+    expect(t('footer.tagline')).toMatch(/^No AI\. No ads\. No tracking\./)
   })
 })
 

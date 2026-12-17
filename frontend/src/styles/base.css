@@ -7,7 +7,7 @@
      --leaf, --sky, --wrong and --seed. */
   --sun: #FFC727;        /* sunflower: petals, main button (ink text) */
   --sun-deep: #F2A900;   /* back petals, button shadow, pressed/chosen borders */
-  --seed: #5A3A1E;       /* logo centre, headings */
+  --seed: #5A3A1E;       /* logo centre (headings are --ink) */
   --leaf: #2E7D4F;       /* correct answers, success */
   --right: #2E7D4F;
   --sky: #2F6FC4;        /* links, focus rings, progress */
@@ -43,7 +43,6 @@ body {
 }
 
 h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5rem; }
-h1, h2 { color: var(--seed); }
 h1 { font-size: 2rem; }
 h2 { font-size: 1.4rem; margin-top: 2rem; }
 p { margin: 0 0 1rem; }

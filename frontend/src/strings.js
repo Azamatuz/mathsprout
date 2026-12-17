@@ -242,7 +242,7 @@ const en = {
     pricing: 'Pricing',
     privacy: 'Privacy',
     terms: 'Terms',
-    tagline: 'No ads. No tracking. Kids only ever use a nickname.',
+    tagline: 'No AI. No ads. No tracking. Kids only ever use a nickname.',
   },
   who: {
     title: 'Who’s practicing?',
@@ -364,7 +364,7 @@ const en = {
     },
   },
   trust: {
-    title: 'Made by people, for kids',
+    label: 'Our promise to parents', // read by screen readers only
     noAi: 'No AI. No chatbot. No AI tutor giving answers. Your child does the thinking.',
     noAds: 'No ads. No tracking. Kids only ever use a nickname.',
     human: 'Human-designed practice for kindergarten to grade 8, sorted by grade and topic. The topics follow what Canadian classrooms teach, though a topic can come a grade earlier or later in your province.',

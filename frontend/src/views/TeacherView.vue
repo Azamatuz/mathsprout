@@ -3,6 +3,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '../api.js'
+import InstallCard from '../components/InstallCard.vue'
 import ProvincePicker from '../components/ProvincePicker.vue'
 import { useAuth } from '../stores/auth.js'
 import { errorText, t } from '../strings.js'
@@ -86,6 +87,7 @@ async function logout() {
   <section aria-labelledby="t-settings">
     <h2 id="t-settings">{{ t('parent.settings') }}</h2>
     <div class="features">
+      <InstallCard />
       <div class="card">
         <h3>{{ t('parent.account') }}</h3>
         <p>{{ auth.user.email }}</p>

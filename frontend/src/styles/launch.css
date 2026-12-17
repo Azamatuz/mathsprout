@@ -101,3 +101,4 @@
 .outcome-tag { background: color-mix(in srgb, var(--leaf) 15%, #fff); color: var(--ink); white-space: nowrap; }
 .outcome-line { margin: -0.25rem 0 0.5rem; font-size: 0.8rem; font-weight: 700; color: var(--ink-soft); }
 .province-field { margin-top: 0.8rem; max-width: 22rem; }
+.install-steps { margin: 0; }

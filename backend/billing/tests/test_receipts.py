@@ -23,7 +23,7 @@ def test_receipt_content(parent, settings):
                          when=datetime(2026, 12, 15, tzinfo=timezone.utc))
     body = msg.body
     assert msg.to == [parent.email] and msg.reply_to == [settings.SUPPORT_EMAIL]
-    assert msg.subject == "Your Sumflower receipt: Grade 7 Pack"
+    assert msg.subject == "Your Prairie Sums receipt: Grade 7 Pack"
     assert "CA$14.99 (one time)" in body and "December 15, 2026" in body and "9 worksheets" in body
     # no child data, no HTML (so no tracking pixel), one link: the login-protected library
     assert "Robin" not in body and "Grade 7" not in body.replace("Grade 7 Pack", "")
@@ -34,5 +34,5 @@ def test_receipt_content(parent, settings):
 def test_preview_command_never_sends(parent, capsys):
     call_command("preview_bundle_receipt", parent.email, "sk-grade-7")
     out = capsys.readouterr().out
-    assert "Subject: Your Sumflower receipt" in out and "preview only: not sent" in out
+    assert "Subject: Your Prairie Sums receipt" in out and "preview only: not sent" in out
     assert mail.outbox == []

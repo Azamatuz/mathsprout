@@ -103,7 +103,7 @@ async function make() {
       <template v-else-if="!auth.limits.answer_keys">{{ t('printBuilder.keyPremium') }} <RouterLink to="/pricing">{{ t('nav.pricing') }}</RouterLink></template>
       <template v-else>{{ t('printBuilder.keyLocked') }}</template>
     </p>
-    <p class="muted small">🌾 {{ t('printBuilder.brandNote') }}</p>
+    <p class="muted small">🌼 {{ t('printBuilder.brandNote') }}</p>
     <button type="submit" class="btn primary" :disabled="busy || !skillId">🖨️ {{ t('printBuilder.make') }}</button>
   </form>
 </template>

@@ -58,7 +58,7 @@ async function buy() {
   </p>
 
   <div v-if="showFounding" class="founding-banner" role="note">
-    <span aria-hidden="true">🌾</span>
+    <span aria-hidden="true">🌼</span>
     <span><strong>{{ t('pricing.foundingTitle') }}:</strong> {{ t('pricing.founding', { price: texts.founding.year }) }}</span>
     <span class="tag">{{ t('pricing.foundingLeft', { n: texts.founding.spotsLeft }) }}</span>
   </div>
@@ -94,7 +94,7 @@ async function buy() {
           <p class="price-sub">{{ texts.yearBilled }}</p>
           <p class="save-line">{{ texts.saveAmount }}</p>
           <p v-if="showFounding" class="founding-line">
-            🌾 {{ t('pricing.foundingPrice', { price: texts.founding.year }) }}
+            🌼 {{ t('pricing.foundingPrice', { price: texts.founding.year }) }}
           </p>
         </template>
         <p v-else class="price-sub">{{ t('price.billedMonthly') }}</p>

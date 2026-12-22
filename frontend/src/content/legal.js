@@ -5,7 +5,7 @@
 import { BRAND, SUPPORT_EMAIL } from '../strings.js'
 
 export const UPDATED = '2026-12-15'
-const PRIVACY_EMAIL = 'privacy@sumflower.example' // TODO: real address
+const PRIVACY_EMAIL = 'privacy@prairiesums.example' // TODO: real address
 
 export const privacy = [
   {

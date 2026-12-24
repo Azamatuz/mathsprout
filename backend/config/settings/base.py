@@ -140,6 +140,10 @@ DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Prairie Sums <no-repl
 # Where parents' replies go (receipts say "reply to this email"). TODO: a real mailbox.
 SUPPORT_EMAIL = os.environ.get("SUPPORT_EMAIL", "support@prairiesums.example")
 
+# WhiteNoise doesn't know the app manifest's type; with nosniff on, browsers need the
+# right one to offer "Install" / "Add to Home Screen".
+WHITENOISE_MIMETYPES = {".webmanifest": "application/manifest+json"}
+
 # Built Vue app, served by Django/WhiteNoise in production.
 FRONTEND_DIST = Path(os.environ.get("FRONTEND_DIST", BASE_DIR.parent / "frontend" / "dist"))
 

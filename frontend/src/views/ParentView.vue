@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api.js'
 import ChildForm from '../components/ChildForm.vue'
 import PlanCard from '../components/PlanCard.vue'
+import InstallCard from '../components/InstallCard.vue'
 import ProvincePicker from '../components/ProvincePicker.vue'
 import { useAuth } from '../stores/auth.js'
 import { errorText, gradeName, t } from '../strings.js'
@@ -204,6 +205,7 @@ async function logout() {
   <section aria-labelledby="settings-title">
     <h2 id="settings-title">{{ t('parent.settings') }}</h2>
     <div class="features">
+      <InstallCard />
       <PlanCard />
       <div class="card">
         <h3>{{ t('parent.account') }}</h3>

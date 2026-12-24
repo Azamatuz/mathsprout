@@ -363,6 +363,22 @@ const en = {
       },
     },
   },
+  install: {
+    title: `Put ${BRAND} on this device`,
+    text: `Add a ${BRAND} button to the home screen, desktop or dock. Kids tap it and it opens straight away, with no address to type.`,
+    button: `Install ${BRAND}`,
+    done: `${BRAND} is on this device. Look for the yellow flower icon.`,
+    how: 'How to add it:',
+    steps: {
+      ios: 'Tap the Share button (the square with an arrow, at the top or bottom of Safari), then “Add to Home Screen”, then “Add”.',
+      'ios-other': 'Tap the Share button, then “Add to Home Screen”. If it isn’t there, open this page in Safari and try again.',
+      'mac-safari': 'In Safari, open the File menu and choose “Add to Dock”.',
+      chrome: 'Click the install icon at the right end of the address bar, or open the ⋮ menu and look for “Install page as app”.',
+      edge: 'Open the … menu, then “Apps”, then “Install this site as an app”.',
+      firefox: 'Firefox can’t add app shortcuts. Open this page in Chrome or Edge, or Safari on an iPad, and add it from there.',
+      other: 'Look for “Install app” or “Add to Home Screen” in your browser’s menu.',
+    },
+  },
   trust: {
     label: 'Our promise to parents', // read by screen readers only
     noAi: 'No AI. No chatbot. No AI tutor giving answers. Your child does the thinking.',

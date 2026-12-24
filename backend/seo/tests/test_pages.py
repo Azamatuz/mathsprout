@@ -104,3 +104,16 @@ def test_password_reset_email_uses_the_brand(client):
     User.objects.create_user("p@example.com", "long-enough-pass")
     client.post("/api/auth/password-reset", {"email": "p@example.com"}, content_type="application/json")
     assert mail.outbox and mail.outbox[0].subject == "Reset your Prairie Sums password"
+
+
+def test_app_manifest_is_served_with_its_own_type(settings):
+    """The install shortcut needs the manifest served as application/manifest+json."""
+    from whitenoise.media_types import MediaTypes
+    types = MediaTypes(extra_types=settings.WHITENOISE_MIMETYPES)
+    assert types.get_type("manifest.webmanifest") == "application/manifest+json"
+
+
+def test_public_pages_link_the_app_manifest(client):
+    html = client.get("/free-math-worksheets/").content.decode()
+    assert 'rel="manifest" href="/manifest.webmanifest"' in html
+    assert 'rel="apple-touch-icon" href="/apple-touch-icon.png"' in html

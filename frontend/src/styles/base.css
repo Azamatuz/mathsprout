@@ -1,13 +1,13 @@
-/* Sumflower screen styles. Bright colours are for backgrounds and accents;
+/* Prairie Sums screen styles. Bright colours are for backgrounds and accents;
    text stays dark (--ink) for WCAG AA contrast. */
 
 :root {
-  /* Sumflower palette. Text pairs pass WCAG AA (4.5:1), checked in contrast.test.js.
+  /* Prairie Sums palette. Text pairs pass WCAG AA (4.5:1), checked in contrast.test.js.
      Never white text on --sun or --sun-deep: use --ink there. White text is fine on
      --leaf, --sky, --wrong and --seed. */
-  --sun: #FFC727;        /* sunflower: petals, main button (ink text) */
-  --sun-deep: #F2A900;   /* back petals, button shadow, pressed/chosen borders */
-  --seed: #5A3A1E;       /* logo centre (headings are --ink) */
+  --sun: #FFC727;        /* sun yellow: main button (ink text) */
+  --sun-deep: #F2A900;   /* button shadow, pressed/chosen borders */
+  --seed: #5A3A1E;       /* dark brown accents (headings are --ink) */
   --leaf: #2E7D4F;       /* correct answers, success */
   --right: #2E7D4F;
   --sky: #2F6FC4;        /* links, focus rings, progress */

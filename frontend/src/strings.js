@@ -3,8 +3,8 @@
 
 // The brand. Renaming the app = change this, SITE_NAME in backend/config/settings/base.py,
 // the <title> in index.html, and frontend/public/logo.svg (the logo).
-export const BRAND = 'Sumflower'
-export const SUPPORT_EMAIL = 'support@sumflower.example' // TODO: real address
+export const BRAND = 'Prairie Sums'
+export const SUPPORT_EMAIL = 'support@prairiesums.example' // TODO: real address
 
 const en = {
   app: { name: BRAND, tagline: 'Math practice that grows with your kid.', loading: 'Loading…' },
@@ -364,10 +364,10 @@ const en = {
     },
   },
   install: {
-    title: 'Put Sumflower on this device',
-    text: 'Add a sunflower button to the home screen, desktop or dock. Kids tap it and Sumflower opens straight away, with no address to type.',
-    button: 'Install Sumflower',
-    done: 'Sumflower is on this device. Look for the sunflower icon.',
+    title: `Put ${BRAND} on this device`,
+    text: `Add a ${BRAND} button to the home screen, desktop or dock. Kids tap it and it opens straight away, with no address to type.`,
+    button: `Install ${BRAND}`,
+    done: `${BRAND} is on this device. Look for the yellow flower icon.`,
     how: 'How to add it:',
     steps: {
       ios: 'Tap the Share button (the square with an arrow, at the top or bottom of Safari), then “Add to Home Screen”, then “Add”.',

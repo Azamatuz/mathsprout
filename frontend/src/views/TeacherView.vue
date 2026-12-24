@@ -75,7 +75,7 @@ async function logout() {
 
   <section class="features mt-2">
     <div class="card">
-      <h3>🌾 {{ t('teacher.brandTitle') }}</h3>
+      <h3>🌼 {{ t('teacher.brandTitle') }}</h3>
       <p>{{ t('teacher.brand') }}</p>
     </div>
     <div class="card">

@@ -30,7 +30,7 @@ const PAIRS = [
 ]
 
 describe('palette contrast (WCAG AA)', () => {
-  it('has the Sumflower tokens', () => {
+  it('has the Prairie Sums tokens', () => {
     expect(tokens).toMatchObject({
       sun: '#FFC727', 'sun-deep': '#F2A900', seed: '#5A3A1E', leaf: '#2E7D4F', right: '#2E7D4F',
       sky: '#2F6FC4', wrong: '#B4432A', paper: '#FFF8E7', ink: '#1F2430',
@@ -43,7 +43,7 @@ describe('palette contrast (WCAG AA)', () => {
     expect(contrast(color(fg), color(bg))).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('white text on sunflower yellow would fail (so we never use it)', () => {
+  it('white text on sun yellow would fail (so we never use it)', () => {
     expect(contrast('#FFFFFF', color('sun'))).toBeLessThan(4.5)
   })
 })

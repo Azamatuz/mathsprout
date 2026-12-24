@@ -86,7 +86,7 @@ REST_FRAMEWORK = {
     "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "0")) or None,
 }
 
-# --- Sumflower settings ----------------------------------------------------------
+# --- Prairie Sums settings ----------------------------------------------------------
 # Problem counts a worksheet may have. Practice sheets are always 12;
 # printable sheets may use the larger counts (premium-only from phase 3).
 WORKSHEET_DEFAULT_PROBLEMS = 12
@@ -133,12 +133,12 @@ PIN_MAX_ATTEMPTS = 5
 PIN_LOCKOUT_SECONDS = 300
 
 # Public address of the site (password-reset links, sitemap, printed footers).
-SITE_NAME = "Sumflower"   # the brand: change it here (backend) and BRAND in frontend/src/strings.js
+SITE_NAME = "Prairie Sums"   # the brand: change it here (backend) and BRAND in frontend/src/strings.js
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:5173").rstrip("/")
 FRONTEND_URL = SITE_URL
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Sumflower <no-reply@sumflower.example>")  # TODO: real domain
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Prairie Sums <no-reply@prairiesums.example>")  # TODO: real domain
 # Where parents' replies go (receipts say "reply to this email"). TODO: a real mailbox.
-SUPPORT_EMAIL = os.environ.get("SUPPORT_EMAIL", "support@sumflower.example")
+SUPPORT_EMAIL = os.environ.get("SUPPORT_EMAIL", "support@prairiesums.example")
 
 # WhiteNoise doesn't know the app manifest's type; with nosniff on, browsers need the
 # right one to offer "Install" / "Add to Home Screen".

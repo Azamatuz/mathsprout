@@ -17,7 +17,7 @@ function print() {
     <button type="button" class="btn primary" @click="print">🖨️ {{ t('letter.print') }}</button>
   </div>
   <article class="paper letter">
-    <h1>🌾 {{ t('letter.title') }}</h1>
+    <h1>🌼 {{ t('letter.title') }}</h1>
     <p v-for="(para, i) in tl('letter.body', { site })" :key="i">{{ para }}</p>
     <p class="letter-url">{{ site }}</p>
     <p>{{ t('letter.signoff') }}</p>

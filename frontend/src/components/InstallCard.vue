@@ -1,5 +1,5 @@
 <script setup>
-// "Put Sumflower on this device" (parent and teacher settings). One click where the
+// "Put Prairie Sums on this device" (parent and teacher settings). One click where the
 // browser allows it (Chrome, Edge); short steps everywhere else (iPad, Mac Safari).
 import { computed } from 'vue'
 import { t } from '../strings.js'

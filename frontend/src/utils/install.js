@@ -1,4 +1,4 @@
-// "Put Sumflower on this device": a shortcut that opens the app in its own window.
+// "Put Prairie Sums on this device": a shortcut that opens the app in its own window.
 // Chrome and Edge (Windows, Mac, Chromebook, Android) let us show their install
 // dialog from our own button; Safari (iPad, iPhone, Mac) and Firefox don't, so for
 // those we show the steps instead. Nothing is downloaded: it's the same website.

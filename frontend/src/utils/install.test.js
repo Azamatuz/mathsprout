@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { t } from '../strings.js'
+import { BRAND, t } from '../strings.js'
 import { platform, runningInstalled } from './install.js'
 
 const UA = {
@@ -40,8 +40,8 @@ describe('install steps by device', () => {
 
 describe('app manifest', () => {
   const manifest = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'))
-  it('opens Sumflower in its own window from the home page', () => {
-    expect(manifest).toMatchObject({ name: 'Sumflower', short_name: 'Sumflower', start_url: '/', display: 'standalone' })
+  it('opens the app in its own window from the home page', () => {
+    expect(manifest).toMatchObject({ name: BRAND, short_name: BRAND, start_url: '/', display: 'standalone' })
   })
   it('has every icon it lists, plus the iPad icon, and index.html links them', () => {
     for (const icon of manifest.icons) expect(existsSync(`public${icon.src}`), icon.src).toBe(true)

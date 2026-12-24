@@ -1,8 +1,9 @@
 <script setup>
-// The logo ("Plus Petals": a sunflower with a white plus in its seed-brown centre).
+// The logo: a canola flower. Its four petals form a cross, so the flower itself is the
+// plus sign (canola's plant family was named Cruciferae, "cross-bearing").
 // The artwork lives only in frontend/public: logo.svg is the full mark (28 px and up:
-// header, loading screen, Django pages), favicon.svg the simplified mark for small
-// sizes (the 14 px logo on printed sheets). alt="" because the brand name is always
+// header, loading screen, Django pages), favicon.svg the same flower redrawn on a 16-pixel grid
+// for small sizes (the 14 px logo on printed sheets). alt="" because the brand name is always
 // written next to it.
 import { computed } from 'vue'
 

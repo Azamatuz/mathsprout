@@ -3,7 +3,7 @@
 # slower, never the bill bigger. Plan ids were renamed by Render in 2026:
 # check render.com/docs/blueprint-spec and adjust `plan:` if the deploy complains.
 #
-# The app is called Sumflower. The resource ids below (mathsprout, mathsprout-db, ...)
+# The app is called Prairie Sums. The resource ids below (mathsprout, mathsprout-db, ...)
 # keep the old name ON PURPOSE: in a Blueprint a new name means a NEW service and a NEW,
 # EMPTY database. Rename what people see in the Render dashboard instead (Settings > Name).
 
@@ -43,11 +43,11 @@ envVarGroups:
     envVars:
       - key: SECRET_KEY
         generateValue: true
-      - key: SITE_URL                 # e.g. https://sumflower.example (no trailing slash)
+      - key: SITE_URL                 # e.g. https://prairiesums.example (no trailing slash)
         sync: false
-      - key: ALLOWED_HOSTS            # e.g. sumflower.example,www.sumflower.example,<service>.onrender.com
+      - key: ALLOWED_HOSTS            # e.g. prairiesums.example,www.prairiesums.example,<service>.onrender.com
         sync: false
-      - key: CSRF_TRUSTED_ORIGINS     # e.g. https://sumflower.example,https://www.sumflower.example
+      - key: CSRF_TRUSTED_ORIGINS     # e.g. https://prairiesums.example,https://www.prairiesums.example
         sync: false
       - key: NUM_PROXIES              # 1 = Render only; 2 = Cloudflare in front of Render
         value: "1"

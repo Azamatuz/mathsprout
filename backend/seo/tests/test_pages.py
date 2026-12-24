@@ -92,9 +92,9 @@ def test_pages_still_render_without_a_build(web, settings, tmp_path):
 
 
 def test_public_pages_carry_the_new_name_and_logo(web):
-    """Renamed from MathSprout (another app already had the name): new name (Sumflower), sunflower logo and favicon."""
+    """Renamed from MathSprout (another app already had the name): new name (Prairie Sums), canola-flower logo and favicon."""
     html = web.get("/free-math-worksheets/").content.decode()
-    assert "Sumflower" in html and 'href="/favicon.svg"' in html and 'src="/logo.svg"' in html
+    assert "Prairie Sums" in html and 'href="/favicon.svg"' in html and 'src="/logo.svg"' in html
     assert "sprout" not in html.lower() and "🌱" not in html
 
 
@@ -103,7 +103,7 @@ def test_password_reset_email_uses_the_brand(client):
     from accounts.models import User
     User.objects.create_user("p@example.com", "long-enough-pass")
     client.post("/api/auth/password-reset", {"email": "p@example.com"}, content_type="application/json")
-    assert mail.outbox and mail.outbox[0].subject == "Reset your Sumflower password"
+    assert mail.outbox and mail.outbox[0].subject == "Reset your Prairie Sums password"
 
 
 def test_app_manifest_is_served_with_its_own_type(settings):
